@@ -1,0 +1,8 @@
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /etc/cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+ingress:
+  - hostname: cadence.example.com
+    service: http://127.0.0.1:8080
+    originRequest:
+      httpHostHeader: cadence.example.com
+  - service: http_status:404

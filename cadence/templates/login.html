@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="login">
+  <h1>Welcome to Cadence</h1>
+  <p>Sign in to plan your day.</p>
+  <form id="login-form">
+    <label>Username<input name="name" autocomplete="username" maxlength="80" required></label>
+    <label>Password<input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <label class="inline"><input id="show-password" type="checkbox"> Show password</label>
+    <p class="error" id="login-error" role="alert"></p>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

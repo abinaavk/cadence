@@ -1,0 +1,18 @@
+[Unit]
+Description=Cadence consistent backup and feed retention
+After=cadence.service
+
+[Service]
+Type=oneshot
+User=cadence
+Group=cadence
+WorkingDirectory=/opt/cadence/current
+EnvironmentFile=/etc/cadence/cadence.env
+ExecStart=/opt/cadence/venv/bin/flask --app wsgi backup --retain
+ExecStartPost=/opt/cadence/venv/bin/flask --app wsgi prune-sync
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cadence

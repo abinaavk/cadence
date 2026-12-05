@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+.pytest_cache/
+instance/
+.env
+*.pyc
+output/
+.paperclip/
+
+# Private credentials and runtime data
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.pem
+*.key
+backups/

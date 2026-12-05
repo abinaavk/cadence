@@ -1,0 +1,97 @@
+# Phase acceptance record
+
+## Phase 1 — core and weekday selection
+
+Verified on 2026-12-05. The architecture was approved before implementation. The user's alarm-style weekday request refines the already-approved chosen-weekday rule.
+
+| Check | Command / method | Result |
+| --- | --- | --- |
+| Domain and API acceptance | `.venv/bin/python -m pytest -q` | **41 passed** |
+| Live browser flow | `.venv/bin/python tests/smoke_browser.py` | **Passed**, Chromium, no page errors |
+| Mobile layout | Browser viewport 390 × 844 | No horizontal page overflow; labeled weekday toggles selectable |
+| Desktop layout | Browser viewport 1365 × 900 | Task list and explicit occurrence/series editing work |
+| Production-server configuration | `.venv/bin/gunicorn --check-config wsgi:app` | Passed |
+| JavaScript syntax | `node --check cadence/static/js/app.js` and `api.js` | Passed |
+| Dependency compatibility | `.venv/bin/python -m pip check` | No broken requirements |
+| Requested Python style | AST scan of application and tests | No f-strings |
+
+The API suite verifies authentication, wrong-password throttling, login CSRF, mutation CSRF/origin rejection, session rotation and revocation, password changes, repeat-safe migrations and single-account setup. Core cases cover task/category creation and archive, search, version conflict/rollback, occurrence completion/undo with ordered history, checklist resets and snapshot preservation, automatic/manual missed-task actions, date-range bounds, pagination and read-only GET behavior.
+
+Recurrence checks include **Monday + Wednesday only**, Sunday weekly repetition, anchored N-day repetition, one-off tasks, monthly dates 29/30/31 in leap and ordinary years, end dates, invalid weekday masks/rule fields, retry uniqueness, India midnight and due-time boundaries. Series editing preserves completed, individually edited and past occurrences while replacing untouched future projections.
+
+The browser smoke starts a real local Flask server with a disposable database/account and uses the actual Jinja/JavaScript UI. It signs in, adds Physics revision, selects Mon and Wed, checks the summary, saves, completes, undoes, confirms an empty Tuesday and a scheduled Wednesday, switches to desktop, opens the explicit series edit, confirms the saved weekday selection, adds Friday and confirms Friday's occurrence. It then closes the browser and local server. Screenshots are produced in `output/`.
+
+This container required test-only setup: a local pip bootstrap, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, and downloaded Chromium shared libraries/fonts extracted under `/tmp/cadence-browser-runtime`. The successful command used:
+
+```sh
+FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf \
+LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu \
+PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node \
+.venv/bin/python tests/smoke_browser.py
+```
+
+These paths describe this verification environment, not application runtime dependencies or deployment requirements. A normal development machine with Playwright's documented Chromium dependencies runs the simpler command above. Production password hashing was exercised in the live browser test; the API suite uses an isolated faster hash setting.
+
+## Phase 2 — concept 3 interface and views
+
+Verified on 2026-12-05. The authenticated home-screen selection was **“The concept 3 image is good for the ui”**. That choice supplies the styling reference for this phase. The app follows the selected cream/terracotta/olive direction; exact Folio matching is not claimed.
+
+- `.venv/bin/python -m pytest -q`: **45 passed**, including all 41 core tests. New fixed-data cases cover empty rates/read-only GETs, timeline groups and priority filters, Monday-normalized week groups, original-date month attribution after movement, late credit, skips, category samples, neutral unscheduled days, per-task/daily streaks and best/worst ties.
+- Live Chromium smoke: **passed** at 390 × 844 and 1365 × 900, with no page errors or document overflow. The original Mon + Wed save/complete/undo/series edit flow still passes. Additional checks exercise Week movement by the keyboard-accessible date dialog and drag-and-drop, all seven week columns, Month historical detail, Stats, priority filtering, theme persistence on reload, reduced motion, completion focus retention and timeline order.
+- Screenshots inspected for mobile/desktop Today, Week, Month and dark Stats. The progress ring's actual SVG stroke is checked in the browser. The bundled licensed DejaVu Serif font preserves serif headings in minimal environments.
+- `.venv/bin/gunicorn --check-config wsgi:app`: passed. `node --check` for `app.js`, `api.js`, `views.js`: passed. `.venv/bin/python -m pip check`: no broken requirements. Application and test AST scan: no f-strings.
+
+Use the browser command above with `PLAYWRIGHT_BROWSERS_PATH=/tmp/folio-playwright` for this container's existing Chromium installation. The normal documented Playwright installation works on a regular development machine.
+
+The source bundle excludes virtual environments, databases, credentials, generated test data, caches and task metadata. Demo tasks in the screenshots exist only in the disposable browser test database. Phase 2 acceptance passed before the next phase was queued.
+
+## Phase 3 — PWA, offline sync and reminders
+
+Verified on 2026-12-05, before phase 4 implementation.
+
+- Cumulative `pytest -q`: **54 passed**. Added operation deduplication/content mismatch, conflict details and dependent-action waiting, transactional feed and cancellation tombstones, expired cursor bootstrap, device revocation, expired-session rejection and replay after login, checklist sync and invalid-operation rollback.
+- Reminder checks cover overnight quiet hours, persistent jobs, completion cancellation, restart after an expired lease, transient retry, expired-subscription removal, subscription URL/key validation, per-task reminder validation and test-notification throttling.
+- Original mobile/desktop browser flow: **passed** after correcting an initial sync refresh that closed task options.
+- `tests/smoke_offline.py`: **passed** in Chromium at 390 × 844. Verified 192/512 manifest icons, active real service worker, offline shell reload, complete/undo, outbox persistence across reload, occurrence editing and task creation offline, four ordered actions on reconnect, final persistence after reload and no page errors.
+- Public shell/static assets alone use Cache Storage; personal responses and outbox use IndexedDB. Cached ranges remain available after feed bootstrap. A rolling seven-day Today horizon is warmed online; uncached data is labeled unavailable. New offline definitions show a pending schedule until validated. Month/stats cached snapshots refresh after sync.
+- Push delivery was mocked; no real user device, notification consent or configured VAPID identity was available. Real push receipt and installation on iOS/Android remain environment checks, not claimed results. In-app due/overdue indicators work independently.
+
+
+## Phase 4 — extras and deployment handoff
+
+Verified on 2026-12-05, after the phase 3 gate passed.
+
+| Final check | Command / method | Result |
+| --- | --- | --- |
+| Cumulative domain/API suite | `.venv/bin/python -m pytest -q` | **67 passed** |
+| Original planner browser acceptance | `.venv/bin/python tests/smoke_browser.py` | **Passed**, 390 × 844 and 1365 × 900, no page errors |
+| Offline/reconnect browser acceptance | `.venv/bin/python tests/smoke_offline.py` | **Passed**, real worker, offline reload/complete/undo/edit/create/move and reconnect |
+| Final extras and transfer browser acceptance | `.venv/bin/python tests/smoke_extras.py` | **Passed**, mobile/desktop, no page errors |
+| Production WSGI configuration | `.venv/bin/gunicorn --check-config wsgi:app` | Passed |
+| Runtime package compatibility | `.venv/bin/python -m pip check` | No broken requirements |
+| JavaScript | `node --check` on every application JS file | Passed |
+| Requested Python style | AST scan of all application/test Python | No f-strings |
+
+New domain/API cases cover the exact quick-add example and ambiguity warnings; template preview without mutation, editable examples and repeated apply IDs; one active focus session, pause/reload/resume/stop, server-clock actual accounting and event retry; declared rest-day neutrality without changing completion rates; date-only and timeful countdowns; unique/versioned daily notes; full portable JSON and documented CSV round trips, formula protection, invalid-reference/value rollback, stale-preview rejection, excluded credentials, running-focus export snapshots and pre-import backups; password-confirmed backup downloads and a real SQLite restore drill. Additional reminder cases verify scheduled quiet-hour deferral and generated VAPID keys parsed by the actual transport dependency.
+
+The final extras browser flow uses real HTTP/UI interactions for editable natural-language preview, task-linked focus start/pause/navigation/reload/resume/stop, saved reflections/rest days, per-task reminders, a second-device edit while offline and explicit Keep my action conflict resolution, countdown creation, routine examples/edit/preview/application, password-confirmed database backup download, portable JSON download and reviewed re-import. It verifies restored data and responsive layout. The fixed-clock offline test checks task presence independently of UUID sort order. Offline movement is checked across separately cached dates.
+
+Final browser commands in this container use the font/library/Node environment above and `PLAYWRIGHT_BROWSERS_PATH=/tmp/folio-playwright`. Each test creates a temporary database/account, runs a private local server and shuts it down afterward. Screenshots contain only disposable demo tasks. Source delivery excludes environments, databases, secrets, caches, generated screenshots and runtime task metadata.
+
+## Delivery and environment limits
+
+All four application phases are delivered. README, API documentation and Ubuntu systemd/Nginx/Cloudflare Tunnel/backup/restore instructions are included, along with service/site/tunnel templates and pinned dependencies. The chosen design is concept 3, warm cream/terracotta/olive, with a dark theme. Exact Folio matching is not claimed because no Folio references were provided; the authenticated concept selection supplied the design direction.
+
+The app **has not been deployed**. No Ubuntu target, domain, tunnel credentials or real opt-in push device was supplied. This container has no Nginx/systemd validation binaries, so service/site startup validation and public HTTPS checks remain in the target-host checklist in `docs/deploy.md`. No production service or private account was created. Manifest/icon/real-service-worker offline behavior was verified in Chromium; physical-device installation and real push receipt remain unverified. Push transport is mocked in acceptance except for local key-generation compatibility.
+
+Offline scope is explicit: loaded ordinary tasks and a rolling seven-day Today cache support edits, checklist completion, complete/undo, skip/move and normal task creation. New recurring schedules remain pending validation; Month/Stats use labeled saved snapshots offline. Uncached history and connection-dependent extras report unavailable. Real push remains browser/permission/network dependent, with in-app due indicators as fallback.
+
+
+## Port 8002 and public source handoff — 2026-12-05
+
+- Development instructions, Gunicorn default configuration and systemd bind use `127.0.0.1:8002`. Nginx proxies to that address; its separate Cloudflare Tunnel listener remains `127.0.0.1:8080`.
+- Cumulative API/domain checks: `.venv/bin/python -m pytest -q` — **67 passed**.
+- `.venv/bin/gunicorn --check-config wsgi:app` — passed.
+- Started Gunicorn with its default configuration and a disposable database path; `GET http://127.0.0.1:8002/api/v1/health` returned HTTP 200 and `ok`. The test process was stopped afterward.
+- Source publication excludes `.env`, databases, private keys, backups, virtual environments, generated output and local Paperclip state.
+- This verifies the local port change. Target Ubuntu service/Nginx startup and public deployment still require the target host.

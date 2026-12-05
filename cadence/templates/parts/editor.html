@@ -1,0 +1,53 @@
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="task-form">
+    <div class="heading"><h2 id="editor-title">Add task</h2><button type="button" data-close="editor" aria-label="Close task editor">×</button></div>
+    <label id="scope-label" hidden>Edit<select name="scope"><option value="occurrence">This occurrence</option><option value="series">This and future</option></select></label>
+    <label>Title<input name="title" required maxlength="200" autofocus></label>
+    <label>Notes<textarea name="notes" maxlength="10000" rows="3"></textarea></label>
+    <div class="fields">
+      <label>Category<select name="cat_id"><option value="">No category</option></select></label>
+      <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
+      <label>Due time<input type="time" name="due_time"></label>
+      <label>Estimated minutes<input type="number" name="est_min" min="1" max="1440"></label>
+    </div>
+    <details id="new-category"><summary>Create a category</summary><div class="toolbar"><label>Category name<input id="category-name" maxlength="80"></label><button id="create-category" type="button">Create category</button></div></details>
+    <fieldset id="series-fields">
+      <legend>Schedule</legend>
+      <div class="fields">
+        <label>Start date<input name="anchor_date" type="date" required></label>
+        <label>Organize under<select name="cadence"><option value="once">One-off</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
+        <label>Repeat<select name="kind"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekdays">Chosen weekdays</option><option value="interval">Every N days</option><option value="weekly">Once a week</option><option value="monthly">Monthly date</option></select></label>
+        <label>End date (optional)<input name="end_date" type="date"></label>
+      </div>
+      <fieldset id="weekday-field" hidden><legend>Repeat on</legend><div class="weekdays" role="group" aria-label="Days of the week">
+        <button type="button" data-day="0" aria-label="Monday" aria-pressed="false">Mon</button>
+        <button type="button" data-day="1" aria-label="Tuesday" aria-pressed="false">Tue</button>
+        <button type="button" data-day="2" aria-label="Wednesday" aria-pressed="false">Wed</button>
+        <button type="button" data-day="3" aria-label="Thursday" aria-pressed="false">Thu</button>
+        <button type="button" data-day="4" aria-label="Friday" aria-pressed="false">Fri</button>
+        <button type="button" data-day="5" aria-label="Saturday" aria-pressed="false">Sat</button>
+        <button type="button" data-day="6" aria-label="Sunday" aria-pressed="false">Sun</button>
+      </div><p id="repeat-summary" aria-live="polite">Select one or more days.</p></fieldset>
+      <label id="interval-field" hidden>Repeat every N days<input name="step_days" type="number" min="1" max="365" value="2"></label>
+      <label id="month-field" hidden>Day of month<input name="month_day" type="number" min="1" max="31" value="1"><small>Shorter months use their last day.</small></label>
+      <label>If missed<select name="missed_policy"><option value="ask">Ask me</option><option value="carry">Carry to the current day</option><option value="skip">Skip automatically</option></select></label>
+      <label id="effective-label" hidden>Apply from<input name="effective_date" type="date"><small>Completed and individually changed occurrences keep their history.</small></label>
+      <label>Subtasks (one per line)<textarea name="subtasks" rows="3" maxlength="10000"></textarea></label>
+    </fieldset>
+    <p class="error" id="editor-error" role="alert"></p>
+    <div class="toolbar"><button type="submit">Save task</button><button type="button" data-close="editor">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="move-dialog" aria-labelledby="move-title"><form id="move-form">
+  <h2 id="move-title">Move task</h2><label>New date<input name="plan_date" type="date" required></label>
+  <label>Due time<input name="due_time" type="time"></label><label>Reason (optional)<input name="reason" maxlength="500"></label>
+  <p class="error" id="move-error" role="alert"></p>
+  <div class="toolbar"><button type="submit">Move task</button><button type="button" data-close="move-dialog">Cancel</button></div>
+</form></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><form id="delete-form">
+  <h2 id="delete-title">Remove task</h2><p id="delete-name"></p>
+  <label>Remove<select name="scope"><option value="occurrence">Only this occurrence</option><option value="series">This task and untouched future occurrences</option></select></label>
+  <p>Past completion history is kept.</p><p class="error" id="delete-error" role="alert"></p>
+  <div class="toolbar"><button type="submit">Remove</button><button type="button" data-close="delete-dialog">Cancel</button></div>
+</form></dialog>
+<dialog id="history-dialog" aria-labelledby="history-title"><h2 id="history-title">Task history</h2><ol id="history-list"></ol><button type="button" data-close="history-dialog">Close</button></dialog>
