@@ -16,3 +16,16 @@ output/
 *.pem
 *.key
 backups/
+
+# Local credentials and runtime files
+!.env.*.example
+session.key
+venv/
+node_modules/
+*.py[cod]
+*.db-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.bak
+.DS_Store
