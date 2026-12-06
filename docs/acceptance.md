@@ -189,3 +189,32 @@ The extras browser flow caught a notification intercepting the Sync action after
 Browser runs use `PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright`, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf` and `LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu`. All accounts/databases are disposable; local test servers stop afterward. No production task data or credentials were accessed.
 
 Port stays **8002**. No migration or account recreation is needed. Cache version is `cadence-shell-v6`. The ATS operator must use Update now and Restart/Redeploy; an installed client can then accept Update ready after syncing pending work. Publishing source and local screenshots does not verify that live rollout. The desktop/mobile user review and rollout confirmation remain pending.
+
+
+## Cached release diagnosis and repair — 2026-12-06
+
+The Firefox screenshot shows the latest page structure (including the routine
+prompt) with obsolete CSS: horizontal progress metrics and an unstyled routine
+card. Public checks at 07:24 UTC returned HTTP 200 and byte-identical CSS and
+v6 worker relative to the published redesign. The live CSS response had a
+four-hour cache lifetime. This establishes that current server files are
+available; the affected browser's exact cache contents remain inaccessible.
+
+Release-specific `/assets/<content-hash>/...` URLs now cover the CSS, font and
+entire relative JavaScript module graph. An old worker/HTTP cache cannot reuse
+legacy `/static/` files for the new page. The worker cache name and precache
+list derive from the same release hash, including templates; its script remains
+no-store. The update action retains the existing pending-outbox safeguard.
+No IndexedDB, account, production task or database data is cleared.
+
+Validation: **76 pytest checks passed**. `tests/smoke_update.py` reproduced an
+old active worker with cached obsolete CSS, verified new styles bypass that
+cache, accepted Update ready, retired the old cache and reloaded offline with
+seven day buttons and no page errors. `tests/smoke_offline.py` passed offline
+complete/undo/edit/create, outbox persistence, ordered replay and cached-day
+moves. The upgraded mobile screenshot was visually inspected.
+
+The fix requires ATS Update now and Restart/Redeploy; port remains 8002.
+Then reopen Cadence and accept Update ready once the sync status says 0 pending.
+The current public server redesign is verified; rollout of this additional
+cache repair and the affected Firefox session remain separate checks.

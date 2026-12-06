@@ -3,7 +3,7 @@ import {db} from './db.js';
 const $=id=>document.getElementById(id);
 export async function startPwa(reload) {
   if(!('serviceWorker' in navigator))return;
-  const reg=await navigator.serviceWorker.register('/sw.js');
+  const reg=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
   function update() {if(reg.waiting){$('update-app').hidden=false;}}
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',update));update();
   $('update-app').onclick=async()=>{if((await pending()).length){$('notice').textContent='Sync your pending actions before updating.';return;}navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting?.postMessage({type:'ACTIVATE'});};

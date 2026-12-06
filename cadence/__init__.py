@@ -42,10 +42,12 @@ def create_app(cfg=None):
     app.register_blueprint(sync_bp)
     app.register_blueprint(push_bp)
     app.register_blueprint(pages.bp)
+    from .assets import init_assets
+    init_assets(app)
 
     @app.before_request
     def guard():
-        if request.path.startswith("/static/") or request.path == "/api/v1/health":
+        if request.path.startswith(("/static/", "/assets/")) or request.path == "/api/v1/health":
             g.user, g.sess = None, None
             return
         auth.load_auth()
@@ -61,7 +63,7 @@ def create_app(cfg=None):
         res.headers["Referrer-Policy"] = "same-origin"
         res.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         res.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-        if not request.path.startswith("/static/"):
+        if not request.path.startswith("/static/") and not (request.path.startswith("/assets/") and res.status_code in (200, 304)):
             res.headers["Cache-Control"] = "no-store"
         if app.config["COOKIE_SECURE"]:
             res.headers["Strict-Transport-Security"] = "max-age=31536000"

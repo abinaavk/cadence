@@ -143,3 +143,18 @@ curl --fail https://cadence.abinaavk.com/api/v1/health
 Both should return `ok`. Verify login and one task completion afterward. The
 source fixes and local smoke checks do not establish that ATS has deployed the
 new commit; its running revision and public checks must be verified separately.
+
+
+### Cached interface after an update
+
+Pages use release-specific `/assets/<content-hash>/...` URLs so CSS, fonts and
+JavaScript dependencies update together. Route `/assets/` through Gunicorn
+(the supplied Nginx catch-all already does); do not alias it to `/static/`.
+Restart all Gunicorn workers after replacing release files, so each computes
+the same content hash from the final static files and templates. The service
+worker script stays at `/sw.js` with no-store headers.
+
+After ATS Update now and Restart/Redeploy, reopen Cadence online. Once sync
+shows 0 pending, choose Update ready near Sync. If that action is absent, close
+all Cadence tabs and reopen. A private tab is a quick check of the current UI.
+Clearing site data is unnecessary and would discard unsynced offline actions.

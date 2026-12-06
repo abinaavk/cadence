@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <title>Cadence · Your daily rhythm</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
-  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <link rel="stylesheet" href="{{ asset_url('css/base.css') }}">
+  <script type="module" src="{{ asset_url('js/app.js') }}"></script>
 </head>
 {% macro icon(path) %}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ path }}"/></svg>{% endmacro %}
 <body class="{{ 'signed-in' if g.user or offline else 'signed-out' }}">
