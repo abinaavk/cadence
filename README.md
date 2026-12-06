@@ -35,6 +35,29 @@ Production process smoke command (after initialization):
 .venv/bin/gunicorn --bind 127.0.0.1:8002 --workers 2 wsgi:app
 ```
 
+## ATS Monitor startup
+
+Set the working directory to the repository root (for example `/opt/api/cadence`).
+Use the virtual environment's Gunicorn with:
+
+```sh
+venv/bin/gunicorn --no-control-socket --bind 127.0.0.1:8002 --workers 2 wsgi:app
+```
+
+Hosts that default to `app:app` are also supported by `app.py`. The repository's
+`gunicorn.conf.py` keeps port 8002 and disables the optional control socket so
+Gunicorn does not try to write under a protected home directory. If your host
+supplies a different config file, keep `--no-control-socket` in its start command.
+Install the pinned `requirements.txt` before starting.
+
+Set `CADENCE_TRUSTED_HOSTS` to your actual domain plus `localhost,127.0.0.1`.
+Set `CADENCE_DATABASE` and `CADENCE_BACKUP_DIR` to private, writable persistent
+paths outside a read-only release tree; create their directories for the service
+user first. Load those same environment values when running `flask --app wsgi init-db` and the interactive `create-user` command. An existing database/account
+should be preserved; account creation is only needed for a fresh install.
+See [ATS troubleshooting](docs/deploy.md#ats-monitor-troubleshooting) for the
+reported errors and verification steps.
+
 ## Choose weekdays like an alarm
 
 1. Add a task and choose **Repeat → Chosen weekdays**.

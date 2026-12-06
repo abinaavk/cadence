@@ -95,3 +95,31 @@ Offline scope is explicit: loaded ordinary tasks and a rolling seven-day Today c
 - Started Gunicorn with its default configuration and a disposable database path; `GET http://127.0.0.1:8002/api/v1/health` returned HTTP 200 and `ok`. The test process was stopped afterward.
 - Source publication excludes `.env`, databases, private keys, backups, virtual environments, generated output and local Paperclip state.
 - This verifies the local port change. Target Ubuntu service/Nginx startup and public deployment still require the target host.
+
+## ATS startup repair — 6 December 2026
+
+All three supplied ATS Monitor screenshots were inspected. They show
+`ModuleNotFoundError: No module named 'app'`, followed by a Gunicorn worker boot
+failure, and a separate optional control-socket write error under
+`/home/abi/.gunicorn`.
+
+- Added `app.py` as an alias for the existing `wsgi:app` application so managed
+  hosts using `app:app` can start it. The Gunicorn config also sets `wsgi_app`.
+- Disabled Gunicorn's optional control socket in the repository config and the
+  systemd command, avoiding writes to a protected home directory.
+- When `CADENCE_DATABASE` is configured, startup no longer creates `instance/`
+  in the release tree. Persistent database/backup directories still need to be
+  writable by the service user.
+- `.venv/bin/python -m pytest -q`: **69 passed**, including external-database
+  startup without directory creation and equivalent application entry points.
+- `gunicorn --check-config app:app` and `gunicorn --check-config wsgi:app`: passed.
+- Real two-worker Gunicorn launches of `app:app`, `wsgi:app`, and the config-only
+  default each returned health HTTP 200 and a CSRF bootstrap token on **8002**.
+  Each ran from a read-only release copy with a separate initialized database
+  and a forbidden control-socket path. No local instance directory was created.
+  All smoke servers were stopped afterward.
+- README and deployment guide include ATS settings, startup command, persistent
+  data setup, trusted-host configuration and post-update checks.
+
+The ATS host has not been changed by this run. Its deployment revision, startup,
+public HTTPS and login remain to be verified after the operator updates/redeploys.

@@ -14,8 +14,9 @@ def create_app(cfg=None):
     app.config.from_object(Config)
     if cfg:
         app.config.update(cfg)
-    Path(app.instance_path).mkdir(mode=0o700, parents=True, exist_ok=True)
     if not app.config["DATABASE"]:
+        # Production may use a read-only release tree and an external database.
+        Path(app.instance_path).mkdir(mode=0o700, parents=True, exist_ok=True)
         app.config["DATABASE"] = str(Path(app.instance_path) / "cadence.sqlite")
     app.config["DUMMY_HASH"] = generate_password_hash("invalid-account-password", method=app.config["PASSWORD_METHOD"])
     from . import auth, cli, db, pages

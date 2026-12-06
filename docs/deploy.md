@@ -90,3 +90,41 @@ To restore, stop **both** app and reminder services. As the `cadence` user with 
 The CLI requires confirmation that services are stopped, checks integrity/schema/account count, and creates a pre-restore snapshot before using SQLite backup to restore the selected file. It revokes all sessions/devices, disables subscriptions and changes the sync epoch. Restart services, log in again and register a fresh browser device before syncing; old pending actions remain available for explicit reconciliation. Enable reminders again on each intended device. Verify data counts and complete/undo, then perform an offline/reconnect check. An automated restore drill against a disposable database is included in the acceptance suite.
 
 The backup service also runs `prune-sync`, retaining 30 days of change feed. Old clients rebootstrap without deleting their outbox. Operation IDs and entity tombstones are retained indefinitely in this version for safe retries/history. Backups and imports/restore remain administrative data changes: review the selected file/preview first.
+
+## ATS Monitor troubleshooting
+
+If logs show `ModuleNotFoundError: No module named 'app'`, the host is launching
+`app:app` instead of the original `wsgi:app`. Both entry points now expose the
+same Flask application. Update the repository checkout and set the working
+directory to its root (for example `/opt/api/cadence`). Use:
+
+```sh
+venv/bin/gunicorn --no-control-socket --bind 127.0.0.1:8002 --workers 2 wsgi:app
+```
+
+The second reported error, `Read-only file system: '/home/abi/.gunicorn'`, is
+Gunicorn's optional control socket trying to create its default directory.
+It is disabled in the repository config and explicitly in the command above.
+Keep that flag if ATS replaces the config or launches from a different directory.
+This follows [Gunicorn's control settings](https://gunicorn.org/reference/settings/#control_socket_disable).
+The pinned requirements support this flag; reinstall them when updating.
+
+For `cadence.abinaavk.com`, set `CADENCE_TRUSTED_HOSTS` to
+`cadence.abinaavk.com,localhost,127.0.0.1`. Configure `CADENCE_DATABASE` and
+`CADENCE_BACKUP_DIR` in private writable persistent directories accessible to the
+ATS service user, outside a read-only checkout. The app no longer creates its
+local `instance/` directory when an external database is configured. Run
+`venv/bin/flask --app wsgi init-db` with the same environment before starting;
+use `create-user` interactively only for a fresh database. Preserve existing
+user data, and do not put passwords in a start command.
+
+After updating, restart/redeploy Cadence in ATS, then check:
+
+```sh
+curl --fail http://127.0.0.1:8002/api/v1/health
+curl --fail https://cadence.abinaavk.com/api/v1/health
+```
+
+Both should return `ok`. Verify login and one task completion afterward. The
+source fixes and local smoke checks do not establish that ATS has deployed the
+new commit; its running revision and public checks must be verified separately.
