@@ -82,3 +82,16 @@ Reminder controls reflect browser support, permission, server configuration and 
 Stats uses one filter panel with category, From/To and a primary Show stats action. 7-day, 30-day and current-month presets update the actual API range. Custom date edits clear the preset selection; reversed dates show an inline error. Small phones stack date fields to preserve complete date controls. Inputs use at least 16px text on mobile to avoid browser zoom on focus.
 
 The existing content-versioned asset mechanism includes the new controls module and settings partial, so a deployed release updates its CSS, modules and offline shell together. Port stays 8002; no database migration or account recreation is required. ATS deployment remains an operator action. Local previews and browser checks use disposable accounts and do not establish production rollout.
+
+## 2026-12-06 — Phone Routines navigation and Today guidance
+
+The user's latest request adds a directly visible Routines button to phone navigation and asks for a more useful Today page.
+
+- Phone bottom navigation now exposes Today, Week, Month, Stats, Routines and Settings. All six links remain visible with at least 44px targets at 320px width; Routines shows its active state.
+- Today begins with the existing progress ring and honest counts, followed by the next pending task, its scheduled time/estimate, Start focus, View task and an overdue review shortcut. Timed tasks follow the agenda; untimed ties use priority. Skipped tasks do not inflate the To do count. Empty/completed and filtered plans have distinct guidance.
+- Selected dates and filters also apply to the overview. Other dates offer Back to today; Start focus appears for the current date. Loading hides stale next-task actions; a failed request replaces them with Try again.
+- Retained Folio-inspired DM Sans and sage light/dark surfaces. Progress and next-task cards sit above the agenda on both PC and mobile. Existing routine, countdown, quick-add and reflection tools remain available.
+
+Validation: `.venv/bin/python -m pytest -q` — **76 passed**. Browser checks used the existing Chromium runtime with its prepared shared libraries and font configuration. **Five flows passed**: `tests/smoke_today.py`, `tests/smoke_browser.py`, `tests/smoke_controls.py`, `tests/smoke_offline.py`, and `tests/smoke_update.py`. Today specifically covers 320/390/760/768/1024/1365/1920px layouts, navigation target sizes, routine navigation/current state, real task selection, focus linkage, overdue navigation, completion/undo, filter clearing, alternate dates, failed-load retry and empty/completed states. Existing planner flow verifies weekday scheduling, movement, calendar, theme, keyboard focus and reflection. Offline/reconnect and installed-client cache upgrades pass. No unexpected browser page errors.
+
+Previews in `output/cadence-today-light-mobile.png`, `output/cadence-today-dark-mobile.png`, and `output/cadence-today-desktop.png` use disposable sample data. The public login returns HTTP 200 but currently references asset version `aab919cb05c52322a0e9`; the tested source produces `e5a1e10e654fb1c785be`. ATS rollout and private physical-device review remain operator checks. Port remains 8002, with no database changes.

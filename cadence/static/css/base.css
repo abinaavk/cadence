@@ -370,7 +370,7 @@ h1{font-size:33px;letter-spacing:-1px}
 .navigation a{flex:1;min-height:55px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:5px 2px;border-radius:10px;font-size:10px}
 .navigation .icon{width:21px;height:21px}
 .navigation a[aria-current]::after{display:none}
-.navigation .desktop-routines,.navigation .desktop-label,.nav-note{display:none}
+.navigation .desktop-label,.nav-note{display:none}
 .navigation .mobile-label{display:inline}
 .panel{padding:19px;margin-top:18px}
 .fields{gap:10px}
@@ -572,3 +572,38 @@ kbd{font:12px "DM Sans Variable",sans-serif;border:1px solid var(--line);border-
 @media(max-width:760px){.settings-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;margin:0 0 20px;gap:3px;padding:0}.settings-tabs button{min-width:0;min-height:64px;flex-direction:column;justify-content:center;font-size:12px;padding:10px 1px;gap:6px}.settings-tabs .icon{width:20px;height:20px}}
 @media(max-width:350px){.settings-tabs button{font-size:11px}}
 @media(max-width:350px){.stats-fields{grid-template-columns:1fr}}
+
+/* Start with progress and a useful action, before the agenda on every screen. */
+.day-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-bottom:28px}
+.day-start .progress-card{display:grid;grid-template-columns:90px minmax(0,1fr);column-gap:20px;text-align:left;padding:22px}
+.day-start .progress-card>.heading{grid-column:2;grid-row:1;margin:0;justify-content:flex-start}
+.day-start .progress-dot{display:none}
+.day-start #progress-ring{grid-column:1;grid-row:1/4;width:90px;height:90px;margin:0;align-self:center}
+.day-start #progress-count{font-size:19px;letter-spacing:-.5px}
+.day-start #progress-percent{font-size:11px}
+.day-start #summary{grid-column:2;margin:8px 0 13px;font-size:12px}
+.day-start .daily-metrics{grid-column:2;padding-top:12px}
+.day-start .mini-metric{flex-direction:column;gap:2px}
+.day-start .mini-metric strong{font-size:19px}
+.day-start .mini-metric span{font-size:11px}
+.next-task{background:var(--soft);border:1px solid var(--line);border-radius:17px;padding:24px;min-width:0;overflow-wrap:anywhere}
+.next-task .eyebrow{font-size:10px;letter-spacing:1.2px;font-weight:650;color:var(--accent);margin:0 0 12px}
+.next-task h2{font-size:23px;line-height:1.25;letter-spacing:-.5px}
+#next-task-meta{font-size:13px;color:var(--muted);margin:10px 0 18px}
+#next-task-actions{gap:8px;margin:0;padding:0;flex-wrap:wrap}
+#next-task-actions button,#next-task-actions a{font-size:12px;min-height:44px}
+@media(max-width:1200px){.day-start{grid-template-columns:1fr}.day-start .progress-card{grid-template-columns:90px minmax(0,1fr)}}
+@media(max-width:760px){
+ .day-start{gap:12px;margin-bottom:24px}
+ .day-start .progress-card{padding:17px;grid-template-columns:76px minmax(0,1fr);column-gap:14px}
+ .day-start #progress-ring{width:76px;height:76px}
+ .day-start #progress-count{font-size:16px}
+ .day-start #progress-percent{font-size:9px}
+ .day-start #summary{font-size:11px;margin:6px 0 10px}
+ .day-start .mini-metric strong{font-size:16px}
+ .day-start .mini-metric span{font-size:10px}
+ .next-task{padding:20px;border-radius:13px}
+ .next-task h2{font-size:21px}
+ .navigation{gap:1px;padding-left:6px;padding-right:6px}
+ .navigation a{min-width:44px;font-size:10px}
+}

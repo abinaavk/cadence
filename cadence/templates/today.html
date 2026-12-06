@@ -3,6 +3,10 @@
 <div id="planner" data-view="{{ view }}" data-server-time="{{ server_time }}">
 <div class="heading page-heading"><div><p class="workspace-label">My workspace <span>/</span> Planner</p><h1 id="view-title">{{ view|capitalize }}</h1><p id="date-heading"></p></div><div class="heading-actions"><button id="theme" class="icon-button" type="button" aria-label="Switch color theme" title="Switch color theme">{{ icon("M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M5.6 18.4 1.4-1.4 M17 7l1.4-1.4 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0") }}</button><button id="add" class="primary" type="button">+ Add task</button></div></div>
 <div id="week-strip" class="week-strip" role="group" aria-label="Choose a day"></div>
+<section id="day-start" class="day-start" aria-label="Day overview">
+<section id="today-progress" class="progress-card" aria-label="Daily progress"><div class="heading"><h2>Daily progress</h2><span class="progress-dot" aria-hidden="true"></span></div><div id="progress-ring" role="progressbar" aria-label="Tasks complete" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle id="ring-fill" cx="60" cy="60" r="50"/></svg><strong id="progress-count">—</strong><small id="progress-percent">Today</small></div><p id="summary" role="status">Loading your tasks…</p><div id="daily-metrics" class="daily-metrics" aria-label="Daily summary"><div class="mini-metric"><strong id="remaining-count">—</strong><span>To do</span></div><div class="mini-metric"><strong id="planned-minutes">—</strong><span>Minutes</span></div><div class="mini-metric"><strong id="overdue-count">—</strong><span>Overdue</span></div></div></section>
+<section id="next-task" class="next-task" aria-labelledby="next-task-title"><p class="eyebrow">ONE STEP AT A TIME</p><h2 id="next-task-title">Your next step</h2><p id="next-task-meta">Loading your plan…</p><div id="next-task-actions" class="toolbar"></div></section>
+</section>
 <div class="workspace-grid">
 <div class="agenda-column">
 <div class="agenda-heading"><h2 id="agenda-title">Your schedule</h2><span id="agenda-count"></span></div>
@@ -26,7 +30,7 @@
 <section id="day-detail" class="panel" hidden aria-labelledby="day-detail-title"><div class="heading"><h2 id="day-detail-title">Selected day</h2><button id="close-day" type="button">Close</button></div><div id="day-tasks"></div></section>
 </div>
 <aside id="today-overview" class="today-overview" aria-label="Your day">
-<section id="today-progress" class="progress-card" aria-label="Daily progress"><div class="heading"><h2>Daily progress</h2><span class="progress-dot" aria-hidden="true"></span></div><div id="progress-ring" role="progressbar" aria-label="Tasks complete" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle id="ring-fill" cx="60" cy="60" r="50"/></svg><strong id="progress-count">—</strong><small id="progress-percent">Today</small></div><p id="summary" role="status">Loading your tasks…</p><div id="daily-metrics" class="daily-metrics" aria-label="Daily summary"><div class="mini-metric"><strong id="remaining-count">—</strong><span>To do</span></div><div class="mini-metric"><strong id="planned-minutes">—</strong><span>Minutes</span></div><div class="mini-metric"><strong id="overdue-count">—</strong><span>Overdue</span></div></div></section>
+
 <section class="routine-prompt"><div class="routine-symbol" aria-hidden="true">↻</div><h2>Make room for a routine</h2><p>Give your week a little structure. Plan a school day, a weekend or your own rhythm.</p><a href="/routines">Explore routines <span aria-hidden="true">↗</span></a></section>
 <div id="day-support"></div>
 </aside>

@@ -20,8 +20,8 @@
   <a href="/week" {{ 'aria-current=page' if view=='week' }}>{{ icon('M4 4h16v16H4z M4 9h16 M9 9v11 M15 9v11 M8 2v4 M16 2v4') }}Week</a>
   <a href="/month" {{ 'aria-current=page' if view=='month' }}>{{ icon('M4 4h16v16H4z M4 9h16 M8 2v4 M16 2v4 M8 13h1 M12 13h1 M16 13h1 M8 17h1 M12 17h1') }}Month</a>
   <a href="/stats" {{ 'aria-current=page' if view=='stats' }}>{{ icon('M4 3v18h17 M8 16v-4 M13 16V8 M18 16V5') }}Stats</a>
-  <a class="desktop-routines" href="/routines" {{ 'aria-current=page' if view=='routines' }}>{{ icon('M4 7h14l-3-3 M20 17H6l3 3 M20 7v5 M4 17v-5') }}Routines</a>
-  <a href="/settings" {{ 'aria-current=page' if view=='settings' }}>{{ icon('M4 7h16 M4 17h16 M8 4v6 M16 14v6') }}<span class="desktop-label">Settings</span><span class="mobile-label">More</span></a>
+  <a class="routines-link" href="/routines" {{ 'aria-current=page' if view=='routines' }}>{{ icon('M4 7h14l-3-3 M20 17H6l3 3 M20 7v5 M4 17v-5') }}Routines</a>
+  <a href="/settings" {{ 'aria-current=page' if view=='settings' }}>{{ icon('M4 7h16 M4 17h16 M8 4v6 M16 14v6') }}<span class="desktop-label">Settings</span><span class="mobile-label">Settings</span></a>
   <div class="nav-note"><span class="nav-note-icon" aria-hidden="true">◷</span><strong>Your pace.<br>Your progress.</strong><span>One task at a time.</span><kbd>N</kbd> <span class="shortcut-note">New task</span></div>
   </nav>{% endif %}
   <main id="main">{% block content %}{% endblock %}</main>

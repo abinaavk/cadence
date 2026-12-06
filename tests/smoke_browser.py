@@ -67,7 +67,7 @@ def run():
                 expect(page.locator("#search")).to_be_visible()
                 page.locator("#search").fill("unmatched search")
                 expect(page.get_by_role("heading",name="No matching tasks.",exact=True)).to_be_visible()
-                page.get_by_role("button",name="Clear filters",exact=True).click()
+                page.locator("#tasks").get_by_role("button",name="Clear filters",exact=True).click()
                 expect(page.locator(".task-title")).to_have_text("Physics revision")
                 page.locator(".task-title input").check()
                 expect(page.locator("#summary")).to_have_text("1 of 1 active tasks complete")
@@ -155,7 +155,8 @@ def run():
                 page.mouse.move(0,0)
                 expect(page.locator('#ring-fill')).to_have_attribute('style', 'stroke-dashoffset: 209.544;')
                 page.screenshot(path='output/cadence-folio-today-mobile.png')
-                assert page.locator('.task').first.bounding_box()['y'] < 620
+                assert page.locator('#next-task-title').bounding_box()['y'] < 620
+                expect(page.locator('#next-task-title')).to_have_text('Practice problems')
                 for width in [320, 768]:
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

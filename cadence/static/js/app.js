@@ -51,6 +51,7 @@ if ($('tasks')) {
   $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
   $('stats-from').value = offsetDate(localToday, -29);
   $('today-overview').hidden = view !== 'today';
+  $('day-start').hidden = view !== 'today';
   $('week-strip').hidden = view !== 'today';
   document.querySelector('.workspace-grid').classList.toggle('single-column', view !== 'today');
   $('agenda-title').textContent = {today:'Your schedule',week:'Weekly planner',month:'Monthly overview',stats:'Your progress',routines:'Build your rhythm',settings:'Preferences'}[view];
@@ -259,6 +260,7 @@ if ($('tasks')) {
     const dt = $('date').value;
     if (!dt || ['settings','routines'].includes(view)) { $('tasks').replaceChildren(); $('tasks').setAttribute('aria-busy', 'false'); return; }
     $('tasks').setAttribute('aria-busy', 'true');
+    if (view === 'today') { $('day-start').setAttribute('aria-busy','true'); $('next-task-actions').hidden = true; }
     $('date-heading').textContent = dateLabel(dt);
     weekStrip();
     try {
@@ -277,10 +279,20 @@ if ($('tasks')) {
       const active = document.activeElement;
       const focusId = active.closest('.task')?.dataset.id;
       const focusCheck = active.matches('.task-title input');
-      renderView(view, data, {card, el, notice, load, api, openDay, addDay});
+      renderView(view, data, {card, el, notice, load, api, openDay, addDay, focusTask, localToday});
+      if (view === 'today') $('next-task-actions').hidden = false;
       if (selectedDay && ['month','stats'].includes(view)) await openDay(selectedDay);
       if (focusId && focusCheck) document.querySelector('.task[data-id="' + CSS.escape(focusId) + '"] .task-title input')?.focus({preventScroll:true});
-    } finally { if (seq === loading) $('tasks').setAttribute('aria-busy', 'false'); }
+    } catch (err) {
+      if (seq === loading && view === 'today') {
+        $('next-task-title').textContent = 'Could not load this day';
+        $('next-task-meta').textContent = 'Try again to see the current plan.';
+        const retry = el('button','Try again'); retry.type='button';
+        retry.onclick = () => load().catch(e => notice(e.message));
+        $('next-task-actions').replaceChildren(retry); $('next-task-actions').hidden = false;
+      }
+      throw err;
+    } finally { if (seq === loading) { $('tasks').setAttribute('aria-busy', 'false'); if (view === 'today') $('day-start').setAttribute('aria-busy','false'); } }
   }
   async function openDay(dt) {
     selectedDay = dt;

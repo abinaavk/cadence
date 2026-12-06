@@ -8,7 +8,7 @@ export function rangeFor(view, dt, from, to) {
   return {from:dt, to:dt};
 }
 export function renderView(view, data, ctx) {
-  const {card, el, api, load, notice, openDay, addDay} = ctx;
+  const {card, el, api, load, notice, openDay, addDay, focusTask, localToday} = ctx;
   const box = $('tasks'); box.replaceChildren(); $('day-detail').hidden = true;
   const empty = (title, txt) => { const node = el('div', undefined, 'empty'); node.append(el('h2',title), el('p',txt)); return node; };
   const btn = (label, fn) => { const b = el('button', label); b.type = 'button'; b.addEventListener('click', () => Promise.resolve(fn()).catch(e => notice(e.message))); return b; };
@@ -16,11 +16,35 @@ export function renderView(view, data, ctx) {
   const metric = (label, value, note) => { const n = el('div', undefined, 'metric'); n.append(el('span', label), el('strong', value)); if (note) n.append(el('small', note)); return n; };
   if (view === 'today') {
     const p = data.progress;
+    const filtered = ['search','filter-category','filter-priority','filter-status'].some(id => $(id).value);
+    const pending = ['Morning','Afternoon','Evening','No time'].flatMap(name => data.groups[name]).filter(row => row.status === 'pending');
+    // Timed tasks follow the agenda; untimed tasks use priority as a tie breaker.
+    const priority = {high:0, normal:1, low:2};
+    pending.sort((a,b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99') || priority[a.priority] - priority[b.priority]);
+    const next = pending[0], actions = $('next-task-actions'); actions.replaceChildren();
+    const jumpToTask = row => {
+      const target = box.querySelector('.task[data-id="' + CSS.escape(row.id) + '"] .task-title input');
+      target?.scrollIntoView({block:'center'}); target?.focus({preventScroll:true});
+    };
+    $('next-task').querySelector('.eyebrow').textContent = filtered ? 'IN YOUR FILTERED PLAN' : data.date === localToday ? 'ONE STEP AT A TIME' : dateLabel(data.date);
+    $('next-task-title').textContent = next ? next.title : filtered ? 'No pending matches' : p.total && p.done === p.total ? 'Your plan is complete' : data.groups.Overdue.length ? 'Give overdue tasks a new plan' : 'What would make this day good?';
+    $('next-task-meta').textContent = next ? [next.due_time ? 'Scheduled ' + next.due_time : 'Any time', next.est_min ? next.est_min + ' min' : '', next.priority === 'high' ? 'High priority' : ''].filter(Boolean).join(' · ') : filtered ? 'Clear your filters to see the whole day.' : p.total && p.done === p.total ? 'Take a breather. You have finished every active task for this day.' : 'Add one task or choose a routine to get started.';
+    if (next) {
+      if (data.date === localToday) {
+        const focus = btn('Start focus', async () => { focus.disabled = true; try { await focusTask(next); } finally { focus.disabled = false; } });
+        focus.className = 'primary'; actions.append(focus);
+      }
+      actions.append(btn('View task', () => jumpToTask(next)));
+    } else if (filtered) actions.append(btn('Clear filters', () => { for (const id of ['search','filter-category','filter-priority','filter-status']) $(id).value = ''; return load(); }));
+    else { const add = btn('Plan a task', () => addDay(data.date)); add.className = 'primary'; const routines = el('a','Choose a routine','button'); routines.href='/routines'; actions.append(add,routines); }
+    if (data.groups.Overdue.length) actions.append(btn('Review ' + data.groups.Overdue.length + ' overdue', () => jumpToTask(data.groups.Overdue[0])));
+    if (data.date !== localToday) actions.append(btn('Back to today', () => { $('date').value = localToday; return load(); }));
     $('agenda-count').textContent = p.total ? p.done + ' of ' + p.total + ' complete' : 'A fresh start';
-    $('remaining-count').textContent = String(p.total - p.done);
+    $('remaining-count').textContent = String(pending.length);
     $('planned-minutes').textContent = String(p.minutes);
     $('overdue-count').textContent = String(data.groups.Overdue.length);
     $('daily-metrics').setAttribute('aria-label', 'Daily summary for the selected date and filters');
+    $('today-progress').querySelector('h2').textContent = filtered ? 'Filtered progress' : data.date === localToday ? 'Today at a glance' : 'Day at a glance';
     $('summary').textContent = p.total ? p.done + ' of ' + p.total + ' active tasks complete' : 'No tasks scheduled for this day.';
     if ($('review-summary')) $('review-summary').textContent = $('summary').textContent;
     $('progress-count').textContent = p.done + ' of ' + p.total;
