@@ -118,14 +118,14 @@ def run():
                 page.screenshot(path='output/cadence-folio-month-mobile.png', full_page=True)
                 page.locator('.navigation a[href="/stats"]').click()
                 expect(page.locator('.metric')).to_have_count(3)
-                page.get_by_role('button',name='Switch color theme').click()
+                page.get_by_role('button',name='Use dark theme').click()
                 expect(page.locator('html')).to_have_attribute('data-theme','dark')
                 page.reload()
                 expect(page.locator('html')).to_have_attribute('data-theme','dark')
                 page.emulate_media(reduced_motion='reduce')
                 assert page.locator('.metric').first.evaluate("n => getComputedStyle(n).animationName") == 'none'
                 page.screenshot(path='output/cadence-folio-stats-dark.png', full_page=True)
-                page.get_by_role('button',name='Switch color theme').click()
+                page.get_by_role('button',name='Use light theme').click()
                 page.locator('.navigation a[href="/today"]').click()
                 expect(page.locator('#summary')).to_have_text('No tasks scheduled for this day.')
                 # Seed illustrative test data through the public API, never a real account.
@@ -162,10 +162,10 @@ def run():
                     assert page.locator('#add').bounding_box()['height'] >= 44
                     assert page.locator('#week-strip button').first.bounding_box()['width'] >= 44
                 page.set_viewport_size({'width':390,'height':844})
-                page.get_by_role('button',name='Switch color theme').click()
+                page.get_by_role('button',name='Use dark theme').click()
                 expect(page.locator('html')).to_have_attribute('data-theme','dark')
                 page.screenshot(path='output/cadence-folio-today-mobile-dark.png')
-                page.get_by_role('button',name='Switch color theme').click()
+                page.get_by_role('button',name='Use light theme').click()
                 page.set_viewport_size({'width':1365,'height':900})
                 page.evaluate('scrollTo(0,0)')
                 page.screenshot(path='output/cadence-folio-today-desktop.png', full_page=True)

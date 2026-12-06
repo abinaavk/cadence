@@ -1,8 +1,9 @@
+import {withButton} from './controls.js';
 import {api,all,device,pending,syncNow,resolveOp} from './api.js';
 import {db} from './db.js';
 const $=id=>document.getElementById(id);
 export async function startPwa(reload) {
-  if(!('serviceWorker' in navigator))return;
+  if(!('serviceWorker' in navigator)){$('push-state').textContent='Reminders are unavailable in this browser. Due tasks still appear in Today.';$('enable-push').disabled=true;return;}
   const reg=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
   function update() {if(reg.waiting){$('update-app').hidden=false;}}
   reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',update));update();
@@ -24,31 +25,61 @@ export async function startPwa(reload) {
   $('sync-now').onclick=()=>run();
   addEventListener('online',()=>run());addEventListener('offline',status);addEventListener('cadence-status',status);
   addEventListener('focus',()=>{if(navigator.onLine)run();});
-  $('enable-push').onclick=async()=>{
-    try {
-      const key=(await api('/push/key')).data;if(!key.configured)throw Error('Reminders need the server VAPID setup described in the README.');
-      if(!('PushManager' in window)||!('Notification' in window))throw Error('Push is unavailable in this browser. Due tasks still appear in Today.');
-      if(await Notification.requestPermission()!=='granted')throw Error('Notification permission was not granted.');
-      const ready=await navigator.serviceWorker.ready;
-      const raw=key.public_key.replace(/-/g,'+').replace(/_/g,'/');const bytes=Uint8Array.from(atob(raw+'='.repeat((4-raw.length%4)%4)),c=>c.charCodeAt(0));
-      const sub=await ready.pushManager.getSubscription()||await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
-      const saved=await api('/push/subscriptions','POST',{...sub.toJSON(),device_id:await device()});localStorage.setItem('cadence-push',saved.data.id);
-      $('push-state').textContent='Reminders enabled on this device.';
-    }catch(e){$('push-state').textContent=e.message;}
-  };
-  $('disable-push').onclick=async()=>{try{const id=localStorage.getItem('cadence-push');if(id)await api('/push/subscriptions/'+id,'DELETE',{});await (await reg.pushManager.getSubscription())?.unsubscribe();localStorage.removeItem('cadence-push');$('push-state').textContent='Reminders disabled on this device.';}catch(e){$('push-state').textContent=e.message;}};
-  $('test-push').onclick=async()=>{try{await api('/push/test','POST',{device_id:await device()});$('push-state').textContent='Test sent to the push service.';}catch(e){$('push-state').textContent=e.message;}};
+  let pushKey;
+  const pushError=e=>{$('push-state').textContent=e.message;};
+  async function pushState(message) {
+    const supported='PushManager' in window && 'Notification' in window;
+    let sub;
+    try { sub=supported?await reg.pushManager.getSubscription():null; } catch {}
+    const enabled=!!(sub && localStorage.getItem('cadence-push'));
+    $('enable-push').hidden=enabled;
+    $('disable-push').hidden=!enabled;
+    $('enable-push').disabled=!supported || !pushKey?.configured || Notification.permission==='denied';
+    $('test-push').disabled=!enabled || !pushKey?.configured;
+    $('push-state').textContent=message || (!supported?'Reminders are unavailable in this browser.':!pushKey?.configured?'Reminders aren’t set up on the server yet. Due tasks still appear in Today.':Notification.permission==='denied'?'Notifications are blocked. Allow them in your browser’s site settings to enable reminders.':enabled?'Reminders are enabled in this browser.':'Reminders are off in this browser. You can enable them whenever you like.');
+  }
+  try { pushKey=(await api('/push/key')).data; await pushState(); } catch(e) {pushError(e);}
+  $('enable-push').onclick=e=>withButton(e.currentTarget,async()=>{
+    if(!pushKey?.configured)throw Error('Reminders aren’t set up on the server yet.');
+    if(await Notification.requestPermission()!=='granted'){await pushState();return;}
+    const ready=await navigator.serviceWorker.ready;
+    const raw=pushKey.public_key.replace(/-/g,'+').replace(/_/g,'/');const bytes=Uint8Array.from(atob(raw+'='.repeat((4-raw.length%4)%4)),c=>c.charCodeAt(0));
+    const sub=await ready.pushManager.getSubscription()||await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+    const saved=await api('/push/subscriptions','POST',{...sub.toJSON(),device_id:await device()});localStorage.setItem('cadence-push',saved.data.id);
+    await pushState();
+  },pushError).then(()=>pushState($('push-state').textContent));
+  $('disable-push').onclick=e=>withButton(e.currentTarget,async()=>{
+    const id=localStorage.getItem('cadence-push');if(id)await api('/push/subscriptions/'+id,'DELETE',{});
+    await (await reg.pushManager.getSubscription())?.unsubscribe();localStorage.removeItem('cadence-push');await pushState('Reminders are off in this browser.');
+  },pushError);
+  $('test-push').onclick=e=>withButton(e.currentTarget,async()=>{await api('/push/test','POST',{device_id:await device()});$('push-state').textContent='Test sent to the push service. Check this device for the notification.';},pushError);
   const settings=(await api('/settings')).data;
   $('quiet-start').value=settings.quiet_start||'';$('quiet-end').value=settings.quiet_end||'';
-  $('quiet-form').onsubmit=async e=>{e.preventDefault();try{const cur=(await api('/settings')).data;await api('/settings','PATCH',{base_ver:cur.ver,quiet_start:$('quiet-start').value||null,quiet_end:$('quiet-end').value||null});$('push-state').textContent='Quiet hours saved.';}catch(e){$('push-state').textContent=e.message;}};
-  $('push-state').textContent='Push is optional. Due tasks are always shown in Today.';
+  $('quiet-form').onsubmit=e=>{
+    e.preventDefault();$('quiet-message').textContent='';
+    if(!!$('quiet-start').value!==!!$('quiet-end').value){$('quiet-message').textContent='Choose both quiet-hour times, or leave both empty.';return;}
+    withButton(e.submitter,async()=>{const cur=(await api('/settings')).data;await api('/settings','PATCH',{base_ver:cur.ver,quiet_start:$('quiet-start').value||null,quiet_end:$('quiet-end').value||null});$('quiet-message').textContent='Quiet hours saved.';},err=>{$('quiet-message').textContent=err.message;});
+  };
   await status();if(navigator.onLine){
     await run((await pending()).length>0);
     // A rolling week is intentionally stored in IndexedDB for offline planning.
     const start=$('date').value;
     for(let n=0;n<7;n++){const date=new Date(start+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+n);const dt=date.toISOString().slice(0,10);await api('/views/today?q=&category=&priority=&status=&date='+dt);}
-    const list=$('device-list');
-    for(const row of await all('/devices')){const line=document.createElement('li');line.textContent=row.name+(row.revoked_at?' · Revoked':'');if(!row.revoked_at){const b=document.createElement('button');b.textContent='Revoke';b.onclick=async()=>{try{await api('/devices/'+row.id,'DELETE',{});b.disabled=true;line.append(' · Revoked');}catch(e){$('push-state').textContent=e.message;}};line.append(b);}list.append(line);}
+    const list=$('device-list');list.replaceChildren();
+    const current=await db('meta','get','device');
+    for(const row of await all('/devices')){
+      const line=document.createElement('li'),info=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');
+      info.className='device-info';name.textContent=row.name;
+      meta.textContent=row.revoked_at?'Disconnected':row.last_seen_at?'Last active '+new Date(row.last_seen_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Not synced yet';
+      info.append(name,meta);line.append(info);
+      if(row.id===current){const tag=document.createElement('span');tag.className='device-tag';tag.textContent='This browser';info.append(tag);}
+      else if(!row.revoked_at){
+        const b=document.createElement('button');b.type='button';b.className='danger';b.textContent='Disconnect';b.setAttribute('aria-label','Disconnect '+row.name+' last active '+meta.textContent.replace('Last active ',''));
+        b.onclick=e=>withButton(e.currentTarget,async()=>{await api('/devices/'+row.id,'DELETE',{});b.hidden=true;meta.textContent='Disconnected';$('device-message').textContent='Device disconnected. Its sync and reminders have stopped.';},err=>{$('device-message').textContent=err.message;});line.append(b);
+      }
+      list.append(line);
+    }
+
   }
 }
 

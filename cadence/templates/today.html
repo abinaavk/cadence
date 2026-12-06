@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div id="planner" data-view="{{ view }}" data-server-time="{{ server_time }}">
-<div class="heading page-heading"><div><p class="workspace-label">My workspace <span>/</span> Planner</p><h1 id="view-title">{{ view|capitalize }}</h1><p id="date-heading"></p></div><div class="heading-actions"><button id="theme" type="button" aria-label="Switch color theme">◐</button><button id="add" class="primary" type="button">+ Add task</button></div></div>
+<div class="heading page-heading"><div><p class="workspace-label">My workspace <span>/</span> Planner</p><h1 id="view-title">{{ view|capitalize }}</h1><p id="date-heading"></p></div><div class="heading-actions"><button id="theme" class="icon-button" type="button" aria-label="Switch color theme" title="Switch color theme">{{ icon("M12 3v2 M12 19v2 M3 12h2 M19 12h2 M5.6 5.6l1.4 1.4 M17 17l1.4 1.4 M5.6 18.4 1.4-1.4 M17 7l1.4-1.4 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0") }}</button><button id="add" class="primary" type="button">+ Add task</button></div></div>
 <div id="week-strip" class="week-strip" role="group" aria-label="Choose a day"></div>
 <div class="workspace-grid">
 <div class="agenda-column">
@@ -17,7 +17,11 @@
   <label>Status<select id="filter-status"><option value="">All tasks</option><option value="pending">Pending</option><option value="done">Complete</option><option value="skipped">Skipped</option></select></label>
 </div>
 <div class="toolbar range-controls" id="range-controls" hidden><button type="button" id="previous" aria-label="Previous period">←</button><strong id="range-label"></strong><button type="button" id="next" aria-label="Next period">→</button><button id="jump-today" type="button">Today</button></div>
-<div class="toolbar" id="stats-controls" hidden><label>From<input type="date" id="stats-from"></label><label>To<input type="date" id="stats-to" value="{{ date }}"></label><button type="button" id="stats-apply">Show stats</button></div>
+<form id="stats-controls" class="stats-controls" hidden>
+  <div class="stats-presets" role="group" aria-label="Stats date range"><button type="button" data-range="7" aria-pressed="false">7 days</button><button type="button" data-range="30" aria-pressed="true">30 days</button><button type="button" data-range="month" aria-pressed="false">This month</button></div>
+  <div class="stats-fields"><label>From<input type="date" id="stats-from" required></label><label>To<input type="date" id="stats-to" value="{{ date }}" required></label><button type="submit" class="primary" id="stats-apply">Show stats</button></div>
+  <p id="stats-error" class="error" role="alert"></p>
+</form>
 <div id="tasks" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div></div>
 <section id="day-detail" class="panel" hidden aria-labelledby="day-detail-title"><div class="heading"><h2 id="day-detail-title">Selected day</h2><button id="close-day" type="button">Close</button></div><div id="day-tasks"></div></section>
 </div>
@@ -28,9 +32,9 @@
 </aside>
 </div>
 <div class="toolbar sync-bar"><span id="sync-state" role="status">Connecting…</span><button id="open-sync" type="button">Sync</button><button id="install-app" type="button" hidden>Install app</button><button id="update-app" type="button" hidden>Update ready</button></div>
-<section id="appearance" class="panel" hidden><h2>Settings</h2><label>Appearance<select id="theme-setting"><option value="system">Follow device</option><option value="light">Folio light</option><option value="dark">Folio dark</option></select></label><p>Schedules use Asia/Kolkata. Weeks start on Monday.</p><h3>Reminders</h3><p id="push-state" role="status"></p><div class="toolbar"><button id="enable-push" type="button">Enable reminders</button><button id="disable-push" type="button">Disable reminders</button><button id="test-push" type="button">Test notification</button></div><form id="quiet-form"><div class="toolbar"><label>Quiet hours start<input id="quiet-start" type="time"></label><label>Quiet hours end<input id="quiet-end" type="time"></label><button>Save quiet hours</button></div></form><h3>Devices</h3><ul id="device-list"></ul><button id="logout" type="button">Sign out</button></section>
+{% include 'parts/settings.html' %}
 </div>
-<dialog id="reminder-dialog"><div class="heading"><h2>Task reminders</h2><button data-close="reminder-dialog" type="button">Close</button></div><ul id="reminder-list"></ul><p id="reminder-message" role="status"></p><form id="reminder-form"><label>Reminder time (optional for timed tasks)<input name="local_time" type="time"></label><label>Minutes before<input name="lead_min" type="number" min="0" max="10080" value="0" required></label><button>Add reminder</button></form></dialog>
+<dialog id="reminder-dialog"><div class="heading"><h2>Task reminders</h2><button data-close="reminder-dialog" type="button">Close</button></div><ul id="reminder-list"></ul><p id="reminder-message" role="status"></p><form id="reminder-form"><label>Reminder time (optional for timed tasks)<input name="local_time" type="time"></label><label>Minutes before<input name="lead_min" type="number" min="0" max="10080" value="0" required></label><button type="submit" class="primary">Add reminder</button></form></dialog>
 <dialog id="sync-dialog"><div class="heading"><h2>Saved changes</h2><button data-close="sync-dialog" type="button">Close</button></div><p>Offline work stays on this device until synced. Resolve conflicting actions before later changes can sync.</p><p id="sync-message" role="status"></p><ul id="sync-list"></ul><button type="button" id="sync-now">Sync now</button><a href="/login">Sign in again</a></dialog>
 {% include 'parts/editor.html' %}
 {% include 'parts/extras.html' %}

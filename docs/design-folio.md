@@ -69,3 +69,16 @@ The shared first refresh placed four summary widgets and sync controls above the
 Self-critique removed decorative eyebrows, repeated summary cards and the always-open reflection form. Screenshot review was performed on populated/empty mobile views, desktop, dark mode and the task editor. The automated planner checks cover widths 320, 390, 768, 1024, 1365 and 1920; completion/undo, recurrence, movement, day selection, date-specific notes and keyboard focus were exercised. Separate real-browser offline and extras flows check the service worker and critical interactions. These are local disposable-account results, not production acceptance.
 
 Cache version is `cadence-shell-v6`. Port stays 8002. ATS must update and restart the app, then installed clients can accept Update ready after syncing pending work. No data migration or account recreation is required. Production rollout and user review remain distinct from local browser evidence.
+
+
+## Button and settings usability — 6 December 2026
+
+Addressed all five Chrome screenshots from the user. Form buttons without an explicit type were receiving secondary styling; each submit is now explicit and receives the primary sage treatment. Secondary controls and download links share 44px targets, consistent corners, spacing and visible focus. Destructive controls use a distinct treatment. The theme action uses an outlined icon and announces which theme it will select.
+
+Settings is divided into General, Reminders, Your data, Account and Help. All five sections are visible on mobile, with a vertical section list on desktop. Tabs support arrow keys, Home/End, selected state and URL restoration. Appearance, countdowns, export/import, backups, passwords, device management and help remain available. Export links now use large format cards; devices have separate names, last-active details and a current-browser label. The current browser is signed out through Account; other devices can be disconnected individually.
+
+Reminder controls reflect browser support, permission, server configuration and this browser's subscription. Test remains unavailable until subscribed; Turn off appears only for a local subscription. Quiet hours validate paired values and announce their own save result. Async extras/settings actions show Working…, prevent duplicate taps, retain their icons and recover after failures. Failed saves retain input and show an inline error where provided.
+
+Stats uses one filter panel with category, From/To and a primary Show stats action. 7-day, 30-day and current-month presets update the actual API range. Custom date edits clear the preset selection; reversed dates show an inline error. Small phones stack date fields to preserve complete date controls. Inputs use at least 16px text on mobile to avoid browser zoom on focus.
+
+The existing content-versioned asset mechanism includes the new controls module and settings partial, so a deployed release updates its CSS, modules and offline shell together. Port stays 8002; no database migration or account recreation is required. ATS deployment remains an operator action. Local previews and browser checks use disposable accounts and do not establish production rollout.

@@ -1,5 +1,6 @@
 const savedTheme = localStorage.getItem('cadence-theme');
 if (savedTheme && savedTheme !== 'system') document.documentElement.dataset.theme = savedTheme;
+import {startSettings,withButton} from './controls.js';
 import {api, all, bootstrap} from './api.js';
 import {startExtras,focusTask,swipeTask} from './extras.js';
 import {startPwa,editReminders} from './pwa.js';
@@ -58,7 +59,7 @@ if ($('tasks')) {
     $('day-support').append($('countdown-section'), $('quick-section'), $('review-section'));
   }
   if (view === 'routines') document.querySelector('.agenda-column').append($('routine-section'));
-  if (view === 'settings') document.querySelector('.agenda-column').append($('appearance'),$('extras-settings'));
+  if (view === 'settings') { document.querySelector('.agenda-column').append($('appearance')); startSettings(); }
   document.querySelector('.agenda-heading').hidden = ['routines','settings'].includes(view);
   function weekStrip() {
     if (view !== 'today') return;
@@ -76,7 +77,7 @@ if ($('tasks')) {
     if (restoreFocus) $('week-strip').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
   }
 
-  document.querySelector('.planner-search').hidden = ['settings','routines'].includes(view);
+  document.querySelector('.planner-search').hidden = ['settings','routines','stats'].includes(view);
   $('filters').hidden = ['settings','routines'].includes(view);
   $('range-controls').hidden = !['week', 'month'].includes(view);
   $('stats-controls').hidden = view !== 'stats';
@@ -84,7 +85,7 @@ if ($('tasks')) {
   $('appearance').hidden = view !== 'settings';
   $('toggle-filters').hidden = ['settings','routines'].includes(view);
   $('toggle-filters').addEventListener('click', e => { const open = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded',String(open)); $('filters').classList.toggle('filters-open',open); });
-  if (view === 'stats') { $('filters').classList.add('filters-open'); $('toggle-filters').setAttribute('aria-expanded','true'); }
+  if (view === 'stats') { $('stats-controls').querySelector('.stats-fields').prepend($('filter-category').closest('label')); $('filters').hidden = true; }
   function dayMask() {
     return [...document.querySelectorAll('[data-day][aria-pressed="true"]')].reduce((n, b) => n | (1 << Number(b.dataset.day)), 0);
   }
@@ -300,7 +301,18 @@ if ($('tasks')) {
     $('date').value = dt.toISOString().slice(0, 10); load().catch(err => notice(err.message));
   });
   $('jump-today').addEventListener('click', () => { $('date').value = localToday; load().catch(err => notice(err.message)); });
-  $('stats-apply').addEventListener('click', () => load().catch(err => notice(err.message)));
+  $('stats-controls').addEventListener('submit', e => {
+    e.preventDefault(); $('stats-error').textContent = '';
+    if ($('stats-from').value > $('stats-to').value) { $('stats-error').textContent = 'Choose an end date on or after the start date.'; return; }
+    withButton(e.submitter, load, err => { $('stats-error').textContent = err.message; });
+  });
+  for (const b of document.querySelectorAll('[data-range]')) b.addEventListener('click', () => {
+    $('stats-to').value = localToday;
+    $('stats-from').value = b.dataset.range === 'month' ? localToday.slice(0,7)+'-01' : offsetDate(localToday,1-Number(b.dataset.range));
+    document.querySelectorAll('[data-range]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
+    $('stats-controls').requestSubmit($('stats-apply'));
+  });
+  for (const id of ['stats-from','stats-to']) $(id).addEventListener('change',()=>document.querySelectorAll('[data-range]').forEach(n=>n.setAttribute('aria-pressed','false')));
   async function theme(value) {
     settings=(await api('/settings')).data;
     const data = await api('/settings', 'PATCH', {theme: value, base_ver: settings.ver});
@@ -311,6 +323,9 @@ if ($('tasks')) {
     if (value === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = value;
     $('theme-setting').value = value;
+    const dark = value === 'dark' || value === 'system' && matchMedia('(prefers-color-scheme:dark)').matches;
+    $('theme').setAttribute('aria-label',dark?'Use light theme':'Use dark theme');
+    $('theme').title = dark?'Use light theme':'Use dark theme';
     localStorage.setItem('cadence-theme', value);
   }
   $('theme').addEventListener('click', e => busy(e.currentTarget, () => theme(matchMedia('(prefers-color-scheme:dark)').matches && !document.documentElement.dataset.theme || document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')));

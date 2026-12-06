@@ -218,3 +218,19 @@ The fix requires ATS Update now and Restart/Redeploy; port remains 8002.
 Then reopen Cadence and accept Update ready once the sync status says 0 pending.
 The current public server redesign is verified; rollout of this additional
 cache repair and the affected Firefox session remain separate checks.
+
+## Button and settings usability — 6 December 2026
+
+Inspected all five Chrome screenshots supplied with the latest feedback. Replaced the long settings page with General, Reminders, Your data, Account and Help sections; all five remain visible on phones. Form submits now have explicit types and primary styles. Export cards, device rows, file selection, secondary/destructive actions and busy states share consistent touch targets and spacing. Stats has category/date controls in one panel, working 7/30-day and monthly presets, and inline date-range validation.
+
+Validation on this release:
+
+- `.venv/bin/python -m pytest -q`: **76 passed**.
+- `tests/smoke_controls.py`: keyboard section navigation and URL restoration, honest reminder availability, paired quiet-hour validation/save, disconnection of another browser, accessible export cards, failed countdown save with preserved input and successful retry, stats presets and invalid-range recovery, 320/390/768/1365/1920px layouts, 44px settings targets, light/dark themes, no page errors.
+- `tests/smoke_browser.py`: planner/editor/recurrence/complete/undo/move/calendar/theme/search/reflection/focus and responsive checks passed. Updated assertions for the theme action's new accessible labels.
+- `tests/smoke_extras.py`: quick add, focus persistence, reflection, rest day, task reminder, sync conflict resolution, countdown, routine seed/edit/apply, private backup download and reviewed JSON export/import passed through the new settings sections.
+- `tests/smoke_offline.py`: offline reload, completion/undo, saved outbox, edit/create, ordered reconnect replay and cached day navigation passed.
+- `tests/smoke_update.py`: obsolete-worker CSS bypass, update activation, retirement of the old cache and offline reload passed.
+- JavaScript syntax checks passed for app, controls, extras and PWA modules. Visually reviewed phone Settings/Reminders/Data/Account/Stats and desktop dark/light Data views.
+
+Browser commands use `PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright`, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf` and `LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu`. All test accounts/databases are disposable; local servers stop afterward. Screenshots are previews of the tested source, not evidence of production rollout. Port remains **8002**; no migration or account recreation. ATS must update and restart this release; installed clients accept Update ready once pending work is synced. Real push delivery and physical-device review remain target-environment checks.
