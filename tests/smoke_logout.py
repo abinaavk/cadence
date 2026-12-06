@@ -1,4 +1,4 @@
-"""Exercise visible logout controls, failure recovery and personal-cache cleanup."""
+"""Exercise Settings-only logout, failure recovery and personal-cache cleanup."""
 import json
 import sys
 import tempfile
@@ -55,31 +55,43 @@ def run():
                         page.evaluate("theme=>document.documentElement.dataset.theme=theme", theme)
                         for width in [320,390,768,1365,1920]:
                             page.set_viewport_size({'width':width,'height':900})
-                            button = page.locator('.header-actions [data-logout]')
-                            expect(button).to_be_in_viewport()
-                            assert button.bounding_box()['height'] >= 44
+                            expect(page.locator('header [data-logout],nav [data-logout]')).to_have_count(0)
+                            expect(page.get_by_role('button',name='Log out',exact=True)).to_have_count(0)
+                            if route == 'settings':
+                                page.get_by_role('tab',name='Account',exact=True).click()
+                                button = page.locator('#logout')
+                                expect(button).to_be_visible()
+                                button.scroll_into_view_if_needed()
+                                expect(button).to_be_in_viewport()
+                                assert button.bounding_box()['height'] >= 44
+                                page.get_by_role('tab',name='General',exact=True).click()
                             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (route,width)
                             assert page.evaluate("()=>{const a=document.querySelector('.brand').getBoundingClientRect(),b=document.querySelector('.header-actions').getBoundingClientRect();return innerWidth>760?a.bottom<=b.top:a.right<=b.left;}")
                 page.goto(root + '/today')
                 expect(page.locator('#sync-state')).to_contain_text('0 pending')
                 page.set_viewport_size({'width':390,'height':844})
+                page.screenshot(path='output/cadence-settings-only-today.png')
+                page.locator('.navigation a[href="/settings"]').click()
+                page.get_by_role('tab',name='Account',exact=True).click()
+                expect(page.locator('#logout')).to_be_visible()
+                page.locator('#logout').scroll_into_view_if_needed()
                 page.screenshot(path='output/cadence-logout-phone.png')
                 # Pending offline changes stay intact and logout remains available for retry.
                 ctx.set_offline(True)
                 personal("await db('outbox','put','logout-pending',{id:'logout-pending',order:1,path:'/tasks',method:'POST',body:{title:'Unsynced'}});")
-                page.locator('.header-actions [data-logout]').click()
+                page.locator('#logout').click()
                 expect(page.locator('#notice')).to_contain_text('Sync or resolve')
                 assert len(personal("return await db('outbox','getAll');")) == 1
-                expect(page.locator('.header-actions [data-logout]')).to_be_enabled()
+                expect(page.locator('#logout')).to_be_enabled()
                 personal("await db('outbox','delete','logout-pending');")
                 ctx.set_offline(False)
                 expect(page.locator('#sync-state')).to_contain_text('0 pending')
                 page.route('**/api/v1/auth/logout', lambda route: route.fulfill(status=503,content_type='application/json',body=json.dumps({'error':{'message':'Logout unavailable. Try again.'}})))
-                page.locator('.header-actions [data-logout]').click()
+                page.locator('#logout').click()
                 expect(page.locator('#notice')).to_have_text('Logout unavailable. Try again.')
                 assert personal("return (await db('responses','getAll')).length;") > 0
                 page.unroute('**/api/v1/auth/logout')
-                page.locator('.header-actions [data-logout]').focus()
+                page.locator('#logout').focus()
                 page.keyboard.press('Enter')
                 page.wait_for_url('**/login')
                 assert ctx.request.get(root+'/api/v1/auth/me').status == 401
@@ -87,10 +99,11 @@ def run():
                     assert personal("return (await db('" + store + "','getAll')).length;") == 0
                 page.goto(root+'/today')
                 page.wait_for_url('**/login')
-                # The Account control uses the same path on desktop.
+                # Desktop reaches the same Account control through Settings navigation.
                 login()
                 page.set_viewport_size({'width':1365,'height':900})
-                page.goto(root+'/settings#account')
+                page.locator('.navigation a[href="/settings"]').click()
+                page.get_by_role('tab',name='Account',exact=True).click()
                 expect(page.locator('#logout')).to_be_visible()
                 page.screenshot(path='output/cadence-logout-desktop.png')
                 page.locator('#logout').click()
@@ -101,7 +114,7 @@ def run():
         finally:
             server.shutdown()
             thread.join(timeout=5)
-        print(json.dumps({'result':'passed','checks':['visible on all six pages at 320–1920px in both themes','44px touch targets and no header overlap','pending actions preserved','failed logout and retry','keyboard logout','session revocation and login redirect','personal caches cleared','desktop Account logout','no page errors']}))
+        print(json.dumps({'result':'passed','checks':['logout only in Settings Account at 320–1920px in both themes','44px touch targets and no header overlap','pending actions preserved','failed logout and retry','keyboard logout','session revocation and login redirect','personal caches cleared','desktop Account logout','no page errors']}))
 
 
 if __name__ == '__main__':

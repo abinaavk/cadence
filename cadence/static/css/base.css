@@ -677,9 +677,8 @@ kbd{font:12px "DM Sans Variable",sans-serif;border:1px solid var(--line);border-
 #routine-templates{margin-top:32px}
 @media(max-width:600px){.routine-heading{gap:16px}.routine-heading>button{width:100%}.routine-card{align-items:flex-start;flex-direction:column;padding:18px;gap:12px}.routine-card>button{width:100%}.routine-tools{gap:8px}}
 
-/* Keep account access and logout visible beside the phone brand / below the desktop nav. */
+/* Keep account access beside the phone brand / below the desktop nav. */
 .header-actions{display:flex;align-items:center;gap:8px}
 .signed-in .header-actions{position:absolute;bottom:24px;left:16px;right:16px}
 .signed-in .header-actions .account{position:static;flex-shrink:0}
-.header-actions .logout-button{min-width:76px;padding:11px 12px;white-space:nowrap}
 @media(max-width:760px){.signed-in .header-actions{position:static}.signed-in header{gap:12px}}
