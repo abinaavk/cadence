@@ -653,3 +653,26 @@ kbd{font:12px "DM Sans Variable",sans-serif;border:1px solid var(--line);border-
  .reflection-save-row button{min-width:0}
  #rest-reason{font-size:16px}
 }
+
+/* Repeating definitions stay readable whether or not they are due today. */
+.routine-heading{justify-content:space-between;align-items:flex-start;margin:0 0 24px}
+.routine-heading h2{margin:0 0 8px;font-size:28px;letter-spacing:-.7px}
+.routine-heading p{color:var(--muted);max-width:540px;line-height:1.6;margin:0}
+.routine-heading .eyebrow{font-size:10px;letter-spacing:1.6px;margin-bottom:10px}
+.routine-tools{display:flex;align-items:flex-end;gap:12px}
+.routine-tools label{flex:1;max-width:520px}
+#repeating-state{font-size:13px;color:var(--muted);margin:20px 0 12px}
+#repeating-list{display:grid;gap:12px}
+.routine-card{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:22px}
+.routine-info{min-width:0;overflow-wrap:anywhere}
+.routine-info h3{font-size:17px;line-height:1.4;margin:0 0 8px}
+.routine-info p{margin:6px 0;line-height:1.6}
+.routine-schedule{font-size:14px;font-weight:600;color:var(--accent)}
+.routine-meta,.routine-note,.routine-info small{font-size:13px;color:var(--muted)}
+.routine-info small{display:block;margin-top:6px}
+.routine-note{white-space:pre-wrap;max-height:6em;overflow:auto}
+.routine-card>button{flex-shrink:0;min-height:44px}
+.routine-empty{padding:32px 24px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+.routine-empty p{color:var(--muted);line-height:1.7}
+#routine-templates{margin-top:32px}
+@media(max-width:600px){.routine-heading{gap:16px}.routine-heading>button{width:100%}.routine-card{align-items:flex-start;flex-direction:column;padding:18px;gap:12px}.routine-card>button{width:100%}.routine-tools{gap:8px}}

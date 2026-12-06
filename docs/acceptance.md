@@ -299,3 +299,18 @@ Requested improvement: make Daily reflection on Today easier to use on phones an
 - Browser command: `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node .venv/bin/python tests/smoke_reflection.py` (substitute the other smoke filenames).
 - Reviewed previews: output/cadence-reflection-card-phone.png, output/cadence-reflection-light-phone.png, output/cadence-reflection-dark-phone.png and output/cadence-reflection-light-desktop.png. Existing release asset hashing includes the new module and dialog automatically.
 - ATS rollout remains an operator action: Update now → Restart/Redeploy, then Update ready after pending task changes sync. Port remains **8002**; no migration or account recreation. The source release does not establish production rollout or physical-phone keyboard behavior. No automatic monitoring is scheduled.
+
+## Repeating tasks on Routines — 2026-12-06
+
+Routines now lists the existing non-archived task definitions whose repeat rule is not `none`. It reads every paginated task definition, independent of today's date or the optional organizing cadence label. Daily, chosen-weekday, weekly, every-N-day and monthly rules all appear once, including future and ended rules with dates. One-off tasks stay in the dated planner. No migration or history rewrite is required.
+
+Each routine shows its schedule, due time, estimate and notes, with search, refresh, retry feedback and direct series editing through the existing versioned task API. Add routine defaults to daily repetition; changing a routine to Does not repeat removes it from this list. Completed/touched history remains protected by the existing series editor. Template packs remain under a separate Task templates disclosure, retaining preview/apply/edit behavior. Loaded definitions remain viewable offline and queued rule changes appear in the list.
+
+Validation:
+- `.venv/bin/python -m pytest -q`: **78 passed**.
+- `tests/smoke_routines.py`: passed with 201 one-off definitions plus eight repeating definitions, including a forced second-page routine; all repeat kinds, exclusion based on actual rule, future/ended dates, read-only listing, series edits with an unchanged completed occurrence, future effective date, create/convert-to-one-off, search, offline listing, failed load and retry.
+- Existing `smoke_browser.py`, `smoke_extras.py`, `smoke_offline.py` and `smoke_update.py`: **all passed**, covering weekday selection, complete/undo, series edits, planner navigation, template preview/apply/edit, reminders, data transfer/backups, queued offline work/reconnect and installed-client cache updates.
+- Light/dark layouts at 320, 390, 768, 1365 and 1920px have no horizontal overflow; routine edit controls are at least 44px high. Phone/desktop screenshots visually inspected. No page errors.
+- Changed JavaScript passes `node --check`; `git diff --check` passes. Browser runs use the test-only runtime paths documented above and disposable accounts/databases, stopping local servers afterward.
+
+Asset version: `78b3b2180c2d642f55a6`. Public login returned HTTP 200 and still serves reflection version `be9fd5ce10c42c54504c`; the Routines release needs ATS Update now → Restart/Redeploy, then installed clients accept Update ready after syncing pending work. Port remains **8002**. No ATS administration capability is available in this run; production rollout is unverified.

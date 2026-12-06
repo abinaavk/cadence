@@ -1,6 +1,7 @@
 const savedTheme = localStorage.getItem('cadence-theme');
 if (savedTheme && savedTheme !== 'system') document.documentElement.dataset.theme = savedTheme;
 import {startSettings,withButton} from './controls.js';
+import {renderRoutines} from './routines.js';
 import {api, all, bootstrap} from './api.js';
 import {startExtras,swipeTask} from './extras.js';
 import {startPwa,editReminders} from './pwa.js';
@@ -131,24 +132,25 @@ if ($('tasks')) {
     field('missed_policy').value = task?.missed_policy || 'ask';
     const rule = task?.rule;
     for (const [key, def] of Object.entries({kind: 'none', anchor_date: $('date').value, end_date: '', step_days: 2, month_day: Number($('date').value.slice(-2))})) field(key).value = rule?.[key] ?? def;
-    field('effective_date').value = localToday;
+    field('effective_date').value = rule?.effective_date > localToday ? rule.effective_date : localToday;
     field('effective_date').min = localToday;
     field('subtasks').value = (task?.subtasks || []).map(s => s.title).join('\n');
     setDays(rule?.weekdays || 0);
     repeatFields();
   }
-  async function editor(row) {
-    selected = row;
-    task = row ? (await api('/tasks/' + row.tid)).data : null;
+  async function editor(row, series = false) {
+    selected = series ? null : row;
+    task = row ? (series && !navigator.onLine ? row : (await api('/tasks/' + (series ? row.id : row.tid))).data) : null;
     form.reset();
     $('editor-error').textContent = '';
-    $('editor-title').textContent = row ? 'Edit task' : 'Add task';
-    $('scope-label').hidden = !row;
+    $('editor-title').textContent = series ? 'Edit routine' : row ? 'Edit task' : view === 'routines' ? 'Add routine' : 'Add task';
+    $('scope-label').hidden = !row || series;
     $('effective-label').hidden = !row;
-    field('scope').value = 'occurrence';
-    fill(row);
+    field('scope').value = series ? 'series' : 'occurrence';
+    fill(series ? task : row);
+    if (!row && view === 'routines') { field('kind').value = 'daily'; field('cadence').value = 'day'; repeatFields(); }
     $('task-extra').open = Boolean(row && (row.notes || row.est_min || row.cat_id));
-    $('schedule-extra').open = Boolean(task && (task.rule?.end_date || task.subtasks?.length || task.missed_policy !== 'ask'));
+    $('schedule-extra').open = series || Boolean(task && (task.rule?.end_date || task.subtasks?.length || task.missed_policy !== 'ask'));
     scopeFields();
     $('editor').showModal();
     field('title').focus();
@@ -165,7 +167,7 @@ if ($('tasks')) {
         if (['weekdays', 'weekly'].includes(kind) && !dayMask()) throw new Error('Select at least one day of the week.');
         Object.assign(data, {cat_id: field('cat_id').value || null, cadence: field('cadence').value, missed_policy: field('missed_policy').value, subtasks: field('subtasks').value.split('\n').map(x => x.trim()).filter(Boolean), rule: {kind, anchor_date: field('anchor_date').value, end_date: field('end_date').value || null, weekdays: ['weekdays', 'weekly'].includes(kind) ? dayMask() : null, step_days: kind === 'interval' ? Number(field('step_days').value) : null, month_day: kind === 'monthly' ? Number(field('month_day').value) : null}});
       }
-      if (selected) {
+      if (selected || task) {
         data.base_ver = single ? selected.ver : task.ver;
         if (!single) data.effective_date = field('effective_date').value;
         await api((single ? '/occurrences/' + selected.id : '/tasks/' + task.id), 'PATCH', data);
@@ -291,6 +293,7 @@ if ($('tasks')) {
   async function load() {
     const seq = ++loading;
     const dt = $('date').value;
+    if (view === 'routines') { await renderRoutines(row => editor(row, true), () => editor(null)); }
     if (!dt || ['settings','routines'].includes(view)) { $('tasks').replaceChildren(); $('tasks').setAttribute('aria-busy', 'false'); return; }
     $('tasks').setAttribute('aria-busy', 'true');
     if (view === 'today') $('today-progress').setAttribute('aria-busy','true');
