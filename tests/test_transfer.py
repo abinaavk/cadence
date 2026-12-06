@@ -97,11 +97,15 @@ def test_import_ignores_credentials_and_rejects_unknown_tables(api):
     assert preview(api, json.dumps(data)).status_code == 400
 
 
-def test_running_focus_is_exported_as_paused_with_actual_time(api, app):
+def test_legacy_running_focus_is_exported_as_paused_with_actual_time(api, app):
     from datetime import timedelta
     api.create()
     row = api.rows()[0]
-    api.call("POST", "/focus/sessions", {"oid": row["id"], "op_id": str(uuid4())})
+    from cadence.db import tx
+    from cadence.services import focus as legacy_focus
+    with app.app_context():
+        with tx() as db:
+            legacy_focus.start(db, "user", {"oid": row["id"], "op_id": str(uuid4())})
     start=app.config["CLOCK"]()
     app.config["CLOCK"] = lambda: start+timedelta(seconds=45)
     data=api.call("GET", "/export?format=json").json

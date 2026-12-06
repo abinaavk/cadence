@@ -109,11 +109,11 @@ Example operation:
 
 The result includes `results` (`applied`, `conflict`, `rejected`, `waiting`), `changes`, `epoch`, `cursor`, `has_more`, `rebootstrap`. Pages contain at most 500 changes. The client keeps its outbox when an epoch/cursor expires, refreshes loaded data and starts at cursor 0. Change-feed rows include entity versions and deletion/cancellation tombstones. `prune-sync` retains 30 days of feed, while operation IDs and entity/history tombstones remain indefinitely in this version.
 
-The browser routes ordinary task mutations through sync even online, avoiding ambiguous duplicate creation. Direct REST task POST remains a one-shot endpoint; clients needing retry safety must use `/sync`. Settings, category creation, reminders, templates, focus and transfer need a connection. Their GET data may be available as a previously loaded snapshot. The service worker caches the public shell and static assets only; IndexedDB holds intentional personal offline data. Loaded ranges plus a rolling seven-day Today horizon are saved. New offline tasks show their start-date placeholder, with further recurrence pending server validation. Loaded ordinary task edits and movement work offline. Month/Stats show a labeled last-loaded snapshot offline, refreshing after sync. Uncached history/ranges report unavailable. Login expiry preserves pending actions; logout is refused while there are unresolved/pending actions, then clears personal storage.
+The browser routes ordinary task mutations through sync even online, avoiding ambiguous duplicate creation. Direct REST task POST remains a one-shot endpoint; clients needing retry safety must use `/sync`. Settings, category creation, reminders, templates and transfer need a connection. Their GET data may be available as a previously loaded snapshot. The service worker caches the public shell and static assets only; IndexedDB holds intentional personal offline data. Loaded ranges plus a rolling seven-day Today horizon are saved. New offline tasks show their start-date placeholder, with further recurrence pending server validation. Loaded ordinary task edits and movement work offline. Month/Stats show a labeled last-loaded snapshot offline, refreshing after sync. Uncached history/ranges report unavailable. Login expiry preserves pending actions; logout is refused while there are unresolved/pending actions, then clears personal storage.
 
 `PATCH /settings` additionally accepts paired `quiet_start` / `quiet_end` times or nulls. Quiet hours defer reminders to the end of the quiet window. A separate worker materializes a short horizon, leases jobs, cancels stale jobs, retries transient failures at most five attempts, and disables expired subscriptions. Stable notification tags reduce duplicate display after a crash. Push is best effort. Browser opt-in is required; the UI provides due/overdue information regardless of push availability. See [PushManager subscription requirements](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe) and the [pinned Python transport](https://pypi.org/project/pywebpush/2.5.0/).
 
-## Routines, focus and daily extras
+## Routines and daily extras
 
 | Methods | Path | Contract |
 | --- | --- | --- |
@@ -123,15 +123,15 @@ The browser routes ordinary task mutations through sync even online, avoiding am
 | POST | `/templates/seed` | Explicitly add three editable examples, without scheduling tasks |
 | POST | `/templates/{id}/preview` | `start_date`; dated task preview and template version |
 | POST | `/templates/{id}/apply` | `start_date`, `base_ver`, stable `op_id`; atomic, retry-safe creation |
-| GET, POST | `/focus/sessions` | POST `oid`, `goal_sec` (60–86400, default 1500), stable `op_id` |
+| GET, POST | `/focus/sessions` | Legacy GET history only; POST returns 410 `feature_removed` |
 | GET | `/focus/sessions/{id}` | Server state, `actual_sec`, `server_time` |
-| POST | `/focus/sessions/{id}/events` | `kind` pause/resume/stop/cancel, `base_ver`, stable `op_id` |
+| POST | `/focus/sessions/{id}/events` | Retired; returns 410 `feature_removed` |
 | GET, POST | `/countdowns` | `title`, `target_date`, optional `target_time`, `cat_id` |
 | PATCH, DELETE | `/countdowns/{id}` | Versioned edit/remove |
 | GET, PUT | `/reviews/{date}` | `note`, optional `mood`; `base_ver` when an existing row is present |
 | GET, PUT, DELETE | `/rest-days/{date}` | `reason`, `base_ver` when an existing row is present |
 
-Focus uses the server clock and accumulates only running intervals. Only one running/paused session may exist. Reload/navigation recovers it; elapsed values never become negative if the server clock moves backward. Browser clock changes do not submit additional actual time. Stats report logged focus seconds for sessions started in the selected India-local date range; category filters apply to obligation metrics, while this focus total covers the range across categories.
+Focus was removed from the application at the user's request. Its controls, timer and Stats summary are no longer shown. Read-only legacy API records and portable exports remain available so older personal history is preserved; new sessions and timer mutations return 410.
 
 A declared rest day is neutral for daily and task streaks, without removing obligations or improving their completion rate. Month cells show Rest explicitly. Review/rest writes update a unique owner/date row. A date-only countdown returns days remaining; a timeful countdown also returns seconds remaining in Asia/Kolkata.
 

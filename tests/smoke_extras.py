@@ -45,18 +45,8 @@ def run():
                 page.get_by_role("button",name="Create task",exact=True).click()
                 expect(page.locator(".task-title")).to_have_text("Physics revision")
                 page.locator(".task-actions summary").click()
-                page.get_by_role("button",name="Focus",exact=True).click()
-                expect(page.locator("#focus-strip")).to_be_visible()
-                page.locator('.navigation a[href="/week"]').click()
-                expect(page.locator("#focus-strip")).to_be_visible()
-                page.get_by_role("button",name="Pause",exact=True).click()
-                expect(page.locator("#focus-state")).to_have_text("paused")
-                page.reload()
-                expect(page.locator("#focus-state")).to_have_text("paused")
-                page.get_by_role("button",name="Resume",exact=True).click()
-                page.get_by_role("button",name="Finish focus",exact=True).click()
-                expect(page.locator("#focus-strip")).to_be_hidden()
-                page.locator('.navigation a[href="/today"]').click()
+                expect(page.get_by_role("button",name="Focus",exact=True)).to_have_count(0)
+                expect(page.locator("#focus-strip")).to_have_count(0)
                 page.locator("#reflection-details > summary").click()
                 page.locator("#review-note").fill("A steady day.")
                 page.get_by_role("button",name="Save reflection",exact=True).click()
@@ -141,7 +131,7 @@ def run():
         finally:
             server.shutdown()
             thread.join(timeout=5)
-        print(json.dumps({"result":"passed","checks":["quick add editable preview","focus pause/reload/resume/stop","daily review and rest day","task reminder","concurrent edit conflict and explicit keep","countdown","routine seed/edit/preview/apply","backup password download","JSON export and reviewed import","mobile/desktop","no page errors"]}))
+        print(json.dumps({"result":"passed","checks":["quick add editable preview","Focus removed","daily review and rest day","task reminder","concurrent edit conflict and explicit keep","countdown","routine seed/edit/preview/apply","backup password download","JSON export and reviewed import","mobile/desktop","no page errors"]}))
 
 
 if __name__ == "__main__":

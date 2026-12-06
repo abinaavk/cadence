@@ -6,7 +6,7 @@ A personal task and routine planner using Python, Flask, SQLite, Jinja, vanilla 
 
 All four application phases are implemented. The UI now follows [Folio Finance](https://github.com/abinaavk/folio-finance/tree/7fa6742a47348c52fe186ac85025f1449f76dcb7/src): self-hosted DM Sans, sage accents, white cards, compact headings and matching dark surfaces. The latest user direction replaces the earlier warm-cream concept. See [design references and usability changes](docs/design-folio.md).
 
-The delivery includes installable PWA assets, offline task outbox and explicit conflict resolution, reminders with a separate worker, quick add, routine templates, focus sessions, countdowns, reflections/rest days, JSON/CSV transfer, private backups and deployment files. The existing public deployment is operator-managed through ATS Monitor. UI publication and live rollout are recorded separately in [acceptance](docs/acceptance.md). Actual push receipt and physical-device installation require a configured opt-in device.
+The delivery includes installable PWA assets, offline task outbox and explicit conflict resolution, reminders with a separate worker, quick add, routine templates, countdowns, reflections/rest days, JSON/CSV transfer, private backups and deployment files. The existing public deployment is operator-managed through ATS Monitor. UI publication and live rollout are recorded separately in [acceptance](docs/acceptance.md). Actual push receipt and physical-device installation require a configured opt-in device.
 
 The core includes single-user login, hashed passwords, opaque sessions, CSRF, category/task CRUD, checklist definitions and dated checklist snapshots, recurrence, complete/undo, skip/undo, rescheduling/carrying, history and conflict detection. All implemented screens use the same `/api/v1` API documented in [docs/api-v1.md](docs/api-v1.md).
 
@@ -91,9 +91,9 @@ Runtime dependencies: Flask for HTTP/Jinja integration, Werkzeug for supported p
 - **Week** shows all seven days in a horizontally scrollable planner. Drag a pending occurrence to another day or use **Task options → Move** with the keyboard or touch. Moving it leaves the recurring rule unchanged.
 - **Month** counts completion against each obligation's original date. Select a cell to inspect those original obligations, including moved tasks with their new date labeled.
 - **Stats** shows completion rate, daily/category counts, streaks within the selected date range, per-task streaks and tied best/worst days. Skips count as unfinished. Dates without tasks are neutral. Late completion is credited to the original date. Planned future work remains visible in a requested future range; streaks consider dates through today.
-- **More** opens appearance settings and sign out. The theme is saved to the account and restored on reload. `N` opens Add task and `/` focuses search when not typing. `G` then `T/W/M/S` navigates; `Esc` closes dialogs. Swipe right in Today completes a task, with the checkbox available for completion and undo.
+- **Routines** has its own button in the phone bottom bar. **Settings** is the only place to change appearance and also contains sign out. The theme is saved to the account and restored on reload. `N` opens Add task and `/` focuses search when not typing. `G` then `T/W/M/S` navigates; `Esc` closes dialogs. Swipe right in Today completes a task, with the checkbox available for completion and undo.
 
-The serif font is bundled with its license in `cadence/static/fonts/`; the app uses no external font request. Reduced-motion preferences disable nonessential transitions.
+The DM Sans font is bundled with its license in `cadence/static/fonts/`; the app uses no external font request. Reduced-motion preferences disable nonessential transitions.
 
 ## Offline and reminders
 

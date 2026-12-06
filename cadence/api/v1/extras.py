@@ -137,9 +137,7 @@ def use_template(id, action):
 @bp.route("/focus/sessions", methods=["GET", "POST"])
 def sessions():
     if request.method == "POST":
-        with tx() as db:
-            row = focus.start(db, g.user["id"], req())
-        return jsonify(data=focus.view(row)), 201
+        raise Error("Focus has been removed from Cadence.", "feature_removed", 410)
     return collection(get_db(), "SELECT * FROM focus_sessions WHERE uid=? ORDER BY ct DESC,id", [g.user["id"]], lambda r: focus.view(dict(r)))
 
 
@@ -150,9 +148,7 @@ def session(id):
 
 @bp.post("/focus/sessions/<id>/events")
 def focus_event(id):
-    with tx() as db:
-        row = focus.change(db, id, g.user["id"], req())
-    return jsonify(data=focus.view(row))
+    raise Error("Focus has been removed from Cadence.", "feature_removed", 410)
 
 
 def countdown(row):

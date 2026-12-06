@@ -8,5 +8,5 @@ self.addEventListener('fetch',e=>{
  if(e.request.mode==='navigate') {e.respondWith(fetch(e.request).catch(()=>caches.match('/offline')));return;}
  if(ASSETS.includes(url.pathname))e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)));
 });
-self.addEventListener('push',e=>{let data;try{data=e.data.json();}catch{data={title:'Cadence',body:'A task is due.'};}e.waitUntil(self.registration.showNotification(data.title||'Cadence',{body:data.body||'',tag:data.tag||'cadence',icon:'/static/icons/icon-192.png',data:{url:'/today'}}));});
+self.addEventListener('push',e=>{let data;try{data=e.data.json();}catch{data={title:'Cadence',body:'A task is due.'};}e.waitUntil(self.registration.showNotification(data.title||'Cadence',{body:data.body||'',tag:data.tag||'cadence',icon:'/static/icons/cadence-192.png',data:{url:'/today'}}));});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(wins=>{const found=wins.find(w=>new URL(w.url).origin===location.origin);return found?found.focus():clients.openWindow('/today');}));});

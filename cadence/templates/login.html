@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <section class="login">
-  <span class="login-symbol" aria-hidden="true">c</span><p class="eyebrow">YOUR DAILY WORKSPACE</p><h1>A little more clarity.</h1>
+  <img class="login-symbol" src="{{ asset_url('icons/cadence.svg') }}" width="48" height="48" alt=""><p class="eyebrow">YOUR DAILY WORKSPACE</p><h1>A little more clarity.</h1>
   <p>Sign in to Cadence and make space for your next step.</p>
   <form id="login-form">
     <label>Username<input name="name" autocomplete="username" maxlength="80" required></label>

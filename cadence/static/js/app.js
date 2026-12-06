@@ -2,7 +2,7 @@ const savedTheme = localStorage.getItem('cadence-theme');
 if (savedTheme && savedTheme !== 'system') document.documentElement.dataset.theme = savedTheme;
 import {startSettings,withButton} from './controls.js';
 import {api, all, bootstrap} from './api.js';
-import {startExtras,focusTask,swipeTask} from './extras.js';
+import {startExtras,swipeTask} from './extras.js';
 import {startPwa,editReminders} from './pwa.js';
 import {renderView, rangeFor, offsetDate, dateLabel} from './views.js';
 
@@ -231,7 +231,6 @@ if ($('tasks')) {
     const bar = el('div', undefined, 'toolbar');
     const primary = el('div', undefined, 'toolbar task-primary-actions');
     button('Edit', () => editor(row), primary);
-    if (row.status === 'pending') button('Focus', () => focusTask(row), primary);
     box.append(primary);
     if (row.status === 'pending') {
       button('Move', async () => {
@@ -279,7 +278,7 @@ if ($('tasks')) {
       const active = document.activeElement;
       const focusId = active.closest('.task')?.dataset.id;
       const focusCheck = active.matches('.task-title input');
-      renderView(view, data, {card, el, notice, load, api, openDay, addDay, focusTask, localToday});
+      renderView(view, data, {card, el, notice, load, api, openDay, addDay, localToday});
       if (view === 'today') $('next-task-actions').hidden = false;
       if (selectedDay && ['month','stats'].includes(view)) await openDay(selectedDay);
       if (focusId && focusCheck) document.querySelector('.task[data-id="' + CSS.escape(focusId) + '"] .task-title input')?.focus({preventScroll:true});
@@ -335,12 +334,8 @@ if ($('tasks')) {
     if (value === 'system') delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = value;
     $('theme-setting').value = value;
-    const dark = value === 'dark' || value === 'system' && matchMedia('(prefers-color-scheme:dark)').matches;
-    $('theme').setAttribute('aria-label',dark?'Use light theme':'Use dark theme');
-    $('theme').title = dark?'Use light theme':'Use dark theme';
     localStorage.setItem('cadence-theme', value);
   }
-  $('theme').addEventListener('click', e => busy(e.currentTarget, () => theme(matchMedia('(prefers-color-scheme:dark)').matches && !document.documentElement.dataset.theme || document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')));
   $('theme-setting').addEventListener('change', e => theme(e.target.value).catch(err => notice(err.message)));
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;

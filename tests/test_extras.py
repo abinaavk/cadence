@@ -38,27 +38,22 @@ def test_template_preview_apply_retry_and_atomic_validation(api):
     assert len(api.call("GET", "/templates").json["data"]) == 3
 
 
-def test_focus_pause_reload_resume_stop_accounting(api, app):
+def test_focus_removed_but_legacy_history_is_readable(api, app):
+    from cadence.db import tx
+    from cadence.services import focus
     api.create()
     row = api.rows()[0]
     data = {"oid": row["id"], "goal_sec": 120, "op_id": op()}
-    focus = api.call("POST", "/focus/sessions", data).json["data"]
-    assert api.call("POST", "/focus/sessions", data).json["data"]["id"] == focus["id"]
-    assert api.call("POST", "/focus/sessions", {**data, "op_id": op()}).status_code == 409
-    start = app.config["CLOCK"]()
-    app.config["CLOCK"] = lambda: start + timedelta(seconds=30)
-    pause = {"kind": "pause", "base_ver": focus["ver"], "op_id": op()}
-    focus = api.call("POST", "/focus/sessions/" + focus["id"] + "/events", pause).json["data"]
-    assert focus["actual_sec"] == 30
-    assert api.call("POST", "/focus/sessions/" + focus["id"] + "/events", pause).json["data"]["actual_sec"] == 30
-    app.config["CLOCK"] = lambda: start + timedelta(seconds=90)
-    assert api.call("GET", "/focus/sessions/" + focus["id"]).json["data"]["actual_sec"] == 30
-    focus = api.call("POST", "/focus/sessions/" + focus["id"] + "/events", {"kind": "resume", "base_ver": focus["ver"], "op_id": op()}).json["data"]
-    app.config["CLOCK"] = lambda: start + timedelta(seconds=110)
-    focus = api.call("POST", "/focus/sessions/" + focus["id"] + "/events", {"kind": "stop", "base_ver": focus["ver"], "op_id": op()}).json["data"]
-    assert focus["actual_sec"] == 50 and focus["state"] == "done"
-    stats = api.call("GET", "/stats?from=2026-12-07&to=2026-12-07").json["data"]
-    assert stats["focus_seconds"] == 50
+    assert api.call("POST", "/focus/sessions", data).status_code == 410
+    assert api.call("GET", "/focus/sessions").json["data"] == []
+    # Existing personal history remains readable/exportable after removal.
+    with app.app_context():
+        with tx() as db:
+            old = focus.start(db, "user", data)
+    res = api.call("POST", "/focus/sessions/" + old["id"] + "/events", {"kind": "resume", "base_ver": old["ver"], "op_id": op()})
+    assert res.status_code == 410 and res.json["error"]["code"] == "feature_removed"
+    assert api.call("GET", "/focus/sessions/" + old["id"]).status_code == 200
+    assert api.call("GET", "/export?format=json").json["tables"]["focus_sessions"][0]["id"] == old["id"]
 
 
 def test_rest_days_keep_rate_but_are_neutral(api):

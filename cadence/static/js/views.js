@@ -8,7 +8,7 @@ export function rangeFor(view, dt, from, to) {
   return {from:dt, to:dt};
 }
 export function renderView(view, data, ctx) {
-  const {card, el, api, load, notice, openDay, addDay, focusTask, localToday} = ctx;
+  const {card, el, api, load, notice, openDay, addDay, localToday} = ctx;
   const box = $('tasks'); box.replaceChildren(); $('day-detail').hidden = true;
   const empty = (title, txt) => { const node = el('div', undefined, 'empty'); node.append(el('h2',title), el('p',txt)); return node; };
   const btn = (label, fn) => { const b = el('button', label); b.type = 'button'; b.addEventListener('click', () => Promise.resolve(fn()).catch(e => notice(e.message))); return b; };
@@ -30,11 +30,7 @@ export function renderView(view, data, ctx) {
     $('next-task-title').textContent = next ? next.title : filtered ? 'No pending matches' : p.total && p.done === p.total ? 'Your plan is complete' : data.groups.Overdue.length ? 'Give overdue tasks a new plan' : 'What would make this day good?';
     $('next-task-meta').textContent = next ? [next.due_time ? 'Scheduled ' + next.due_time : 'Any time', next.est_min ? next.est_min + ' min' : '', next.priority === 'high' ? 'High priority' : ''].filter(Boolean).join(' · ') : filtered ? 'Clear your filters to see the whole day.' : p.total && p.done === p.total ? 'Take a breather. You have finished every active task for this day.' : 'Add one task or choose a routine to get started.';
     if (next) {
-      if (data.date === localToday) {
-        const focus = btn('Start focus', async () => { focus.disabled = true; try { await focusTask(next); } finally { focus.disabled = false; } });
-        focus.className = 'primary'; actions.append(focus);
-      }
-      actions.append(btn('View task', () => jumpToTask(next)));
+      const open = btn('View task', () => jumpToTask(next)); open.className = 'primary'; actions.append(open);
     } else if (filtered) actions.append(btn('Clear filters', () => { for (const id of ['search','filter-category','filter-priority','filter-status']) $(id).value = ''; return load(); }));
     else { const add = btn('Plan a task', () => addDay(data.date)); add.className = 'primary'; const routines = el('a','Choose a routine','button'); routines.href='/routines'; actions.append(add,routines); }
     if (data.groups.Overdue.length) actions.append(btn('Review ' + data.groups.Overdue.length + ' overdue', () => jumpToTask(data.groups.Overdue[0])));
@@ -111,7 +107,7 @@ export function renderView(view, data, ctx) {
     const s = data.summary;
     const metrics = el('div',undefined,'metric-grid');
     metrics.append(metric('Current streak',data.current_streak + ' days','Within selected range'),metric('Best streak',data.best_streak + ' days','Days without tasks are neutral'),metric('Completion rate',s.rate === null ? '—' : s.rate + '%',s.done + ' of ' + s.total + ' obligations'));
-    box.append(metrics,el('p',Math.floor(data.focus_seconds/60)+' minutes of focus in this range.','month-legend'),el('p',data.late_completions + ' late completions. Skipped tasks count as unfinished; moving a task keeps its original obligation.','month-legend'));
+    box.append(metrics,el('p',data.late_completions + ' late completions. Skipped tasks count as unfinished; moving a task keeps its original obligation.','month-legend'));
     const trend = el('div',undefined,'trend'); trend.setAttribute('aria-hidden','true');
     for (const day of data.days) { const bar = el('div',undefined,'trend-bar' + (day.neutral ? ' neutral' : '')); bar.style.height = Math.max(4,day.rate || 0) + '%'; bar.title = day.date + ': ' + day.done + '/' + day.total; trend.append(bar); }
     box.append(trend);

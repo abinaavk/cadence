@@ -1,5 +1,6 @@
 """Check phone navigation and Today guidance against disposable account data."""
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -51,6 +52,21 @@ def run():
                 expect(page.locator('#routine-section')).to_be_visible()
                 expect(page.locator('.navigation a[aria-current=page]')).to_have_attribute('href','/routines')
                 page.locator('.navigation a[href="/today"]').click()
+                focus_requests=[]
+                page.on('request',lambda req:focus_requests.append(req.url) if '/focus/' in req.url else None)
+                for view in ['today','week','month','stats','routines','settings']:
+                    page.goto(root+'/'+view)
+                    expect(page.locator('#tasks')).to_have_attribute('aria-busy','false')
+                    expect(page.locator('#theme')).to_have_count(0)
+                    expect(page.get_by_role('button',name='Focus',exact=True)).to_have_count(0)
+                    expect(page.locator('#focus-strip')).to_have_count(0)
+                    expect(page.locator('#theme-setting')).to_be_visible() if view=='settings' else expect(page.locator('#theme-setting')).to_be_hidden()
+                    expect(page.locator('.brand-mark')).to_have_attribute('src',re.compile('/icons/cadence.svg$'))
+                page.locator('#theme-setting').select_option('dark')
+                page.goto(root+'/today')
+                expect(page.locator('html')).to_have_attribute('data-theme','dark')
+                assert not focus_requests,focus_requests
+
                 page.evaluate("""async () => {
                     const token=(await (await fetch('/api/v1/auth/csrf')).json()).data.csrf_token;
                     const tasks=[['Read a chapter','08:00','normal','2026-12-07',20],['Physics practice','14:00','high','2026-12-07',30],['Evening walk','18:00','normal','2026-12-07',20],['Review yesterday',null,'normal','2026-12-06',10]];
@@ -68,10 +84,8 @@ def run():
                 page.locator('.task').filter(has_text='Read a chapter').locator('.task-title input').check()
                 expect(page.locator('#next-task-title')).to_have_text('Physics practice')
                 expect(page.locator('#remaining-count')).to_have_text('2')
-                page.get_by_role('button',name='Start focus',exact=True).click()
-                expect(page.locator('#focus-title')).to_contain_text('Physics practice')
-                page.locator('#focus-stop').click()
-                expect(page.locator('#focus-strip')).to_be_hidden()
+                expect(page.get_by_role('button',name='Focus',exact=True)).to_have_count(0)
+                expect(page.locator('#focus-strip')).to_have_count(0)
                 page.locator('#search').fill('no matches here')
                 expect(page.locator('#next-task-title')).to_have_text('No pending matches')
                 expect(page.locator('#today-progress h2')).to_have_text('Filtered progress')
@@ -109,7 +123,7 @@ def run():
                 browser.close()
         finally:
             server.shutdown();thread.join(timeout=5)
-    print('Today navigation, focus, completion, filters, dates and responsive layout passed.')
+    print('Today navigation, Focus removal, completion, filters, dates and responsive layout passed.')
 
 
 if __name__=='__main__':
