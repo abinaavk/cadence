@@ -50,7 +50,10 @@ Gunicorn does not try to write under a protected home directory. If your host
 supplies a different config file, keep `--no-control-socket` in its start command.
 Install the pinned `requirements.txt` before starting.
 
-Set `CADENCE_TRUSTED_HOSTS` to your actual domain plus `localhost,127.0.0.1`.
+The default trusted hosts are `cadence.abinaavk.com,localhost,127.0.0.1`.
+If ATS already sets `CADENCE_TRUSTED_HOSTS`, that value replaces the defaults;
+set it to `cadence.abinaavk.com,localhost,127.0.0.1` for this deployment and restart.
+Use hostnames only, without `https://` or URL paths.
 Set `CADENCE_DATABASE` and `CADENCE_BACKUP_DIR` to private, writable persistent
 paths outside a read-only release tree; create their directories for the service
 user first. Load those same environment values when running `flask --app wsgi init-db` and the interactive `create-user` command. An existing database/account

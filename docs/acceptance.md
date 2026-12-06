@@ -123,3 +123,28 @@ failure, and a separate optional control-socket write error under
 
 The ATS host has not been changed by this run. Its deployment revision, startup,
 public HTTPS and login remain to be verified after the operator updates/redeploys.
+
+
+## Public hostname repair — 2026-12-06
+
+The operator reported `Host 'cadence.abinaavk.com' is not trusted` after the
+startup repair. A public HTTPS health request reproduced HTTP 400 before this
+change. The default host list previously allowed only localhost and 127.0.0.1.
+
+- Added the exact deployment hostname `cadence.abinaavk.com` to the defaults
+  and `.env.example`. No wildcard or sibling-domain trust was introduced.
+- Explicit `CADENCE_TRUSTED_HOSTS` environment values still replace defaults;
+  ATS must use `cadence.abinaavk.com,localhost,127.0.0.1` if it sets that variable.
+  README and deployment troubleshooting explain the value and restart step.
+- The new public-host login regression failed with HTTP 400 before the fix.
+- `.venv/bin/python -m pytest -q`: **74 passed** after the fix. Host checks cover
+  HTTPS login, CSRF bootstrap, session reuse, Today, cross-origin rejection,
+  unrelated/lookalike/sibling host rejection and an explicit environment override.
+- A disposable two-worker Gunicorn launch on **8002** returned health HTTP 200
+  and a CSRF token with the public Host header, and HTTP 400 with an unrelated
+  Host header. The server was stopped and its temporary database removed.
+
+ATS configuration and update/restart cannot be operated from this session.
+The live HTTPS deployment remains unverified after publication; the operator
+must update/restart it and confirm the login page opens. Existing databases and
+accounts do not need to be recreated for this configuration-only repair.

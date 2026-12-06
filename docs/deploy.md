@@ -109,8 +109,23 @@ Keep that flag if ATS replaces the config or launches from a different directory
 This follows [Gunicorn's control settings](https://gunicorn.org/reference/settings/#control_socket_disable).
 The pinned requirements support this flag; reinstall them when updating.
 
-For `cadence.abinaavk.com`, set `CADENCE_TRUSTED_HOSTS` to
-`cadence.abinaavk.com,localhost,127.0.0.1`. Configure `CADENCE_DATABASE` and
+If the response says `Host 'cadence.abinaavk.com' is not trusted`, Gunicorn
+is running but the trusted-host list excludes the public domain. The default
+list now includes that exact hostname, `localhost` and `127.0.0.1`. An explicit
+`CADENCE_TRUSTED_HOSTS` environment value replaces this list. In ATS
+Configuration, set that value to:
+
+```text
+CADENCE_TRUSTED_HOSTS=cadence.abinaavk.com,localhost,127.0.0.1
+```
+
+Enter hostnames only, without a scheme or path. Save and restart/redeploy so
+the workers load the new environment. Updating the repository alone does not
+replace an existing ATS environment setting. Other deployments should supply
+their own exact list. Host validation remains enabled; unrelated domains and
+sibling subdomains are rejected, following [Flask trusted-host validation](https://flask.palletsprojects.com/en/stable/config/#TRUSTED_HOSTS).
+
+Configure `CADENCE_DATABASE` and
 `CADENCE_BACKUP_DIR` in private writable persistent directories accessible to the
 ATS service user, outside a read-only checkout. The app no longer creates its
 local `instance/` directory when an external database is configured. Run

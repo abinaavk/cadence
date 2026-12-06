@@ -8,7 +8,10 @@ class Config:
     SESSION_HOURS = 168
     ANON_MINUTES = 20
     PASSWORD_METHOD = "scrypt:32768:8:1"
-    TRUSTED_HOSTS = os.environ.get("CADENCE_TRUSTED_HOSTS", "localhost,127.0.0.1").split(",")
+    # Exact public hostname for this deployment; an explicit env list replaces it.
+    TRUSTED_HOSTS = os.environ.get(
+        "CADENCE_TRUSTED_HOSTS", "cadence.abinaavk.com,localhost,127.0.0.1"
+    ).split(",")
 
     VAPID_PRIVATE_KEY = os.environ.get("CADENCE_VAPID_PRIVATE_KEY")
     VAPID_PUBLIC_KEY = os.environ.get("CADENCE_VAPID_PUBLIC_KEY")
