@@ -114,7 +114,9 @@ def logout():
     res = jsonify(data={"signed_out": True})
     res.delete_cookie("cadence_session", path="/")
     res.delete_cookie("cadence_csrf", path="/")
-    res.headers["Clear-Site-Data"] = '"cache", "storage"'
+    # The client clears personal IndexedDB after this response. Browser storage
+    # deletion here can block on its open connection and stall that cleanup.
+    res.headers["Clear-Site-Data"] = '"cache"'
     return res
 
 

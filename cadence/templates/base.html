@@ -15,7 +15,7 @@
 {% macro icon(path) %}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ path }}"/></svg>{% endmacro %}
 <body class="{{ 'signed-in' if g.user or offline else 'signed-out' }}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="/today" class="brand"><img class="brand-mark" src="{{ asset_url('icons/cadence.svg') }}" width="35" height="35" alt=""><span>cadence<span class="brand-period">.</span><span class="brand-caption">YOUR DAILY WORKSPACE</span></span></a>{% if g.user %}<a class="account" href="/settings" aria-label="Account and settings">{{ g.user.name[:1]|upper }}</a>{% endif %}</header>
+  <header><a href="/today" class="brand"><img class="brand-mark" src="{{ asset_url('icons/cadence.svg') }}" width="35" height="35" alt=""><span>cadence<span class="brand-period">.</span><span class="brand-caption">YOUR DAILY WORKSPACE</span></span></a>{% if g.user or offline %}<div class="header-actions">{% if g.user %}<a class="account" href="/settings" aria-label="Account and settings">{{ g.user.name[:1]|upper }}</a>{% endif %}<button class="logout-button" data-logout type="button">Log out</button></div>{% endif %}</header>
   {% if g.user or offline %}<nav class="navigation" aria-label="Main navigation">
   <a href="/today" {{ 'aria-current=page' if view=='today' }}>{{ icon('M12 8v4l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0') }}Today</a>
   <a href="/week" {{ 'aria-current=page' if view=='week' }}>{{ icon('M4 4h16v16H4z M4 9h16 M9 9v11 M15 9v11 M8 2v4 M16 2v4') }}Week</a>

@@ -24,6 +24,12 @@ async function busy(btn, fn, error) {
 }
 document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => $(btn.dataset.close).close()));
 
+// Every visible logout control uses the same guarded API and cache cleanup.
+document.querySelectorAll('[data-logout]').forEach(btn => btn.addEventListener('click', e => busy(e.currentTarget, async () => {
+  await api('/auth/logout', 'POST', {});
+  location.assign('/login');
+})));
+
 if ($('login-form')) {
   $('show-password').addEventListener('change', e => { $('password').type = e.target.checked ? 'text' : 'password'; });
   $('login-form').addEventListener('submit', e => {
@@ -408,6 +414,5 @@ if ($('tasks')) {
   for (const id of ['filter-category', 'filter-priority', 'filter-status']) $(id).addEventListener('change', () => { $('day-detail').hidden = true; selectedDay = null; load().catch(err => notice(err.message)); });
   let debounce;
   $('search').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => load().catch(err => notice(err.message)), 250); });
-  $('logout').addEventListener('click', e => busy(e.target, async () => { await api('/auth/logout', 'POST', {}); location.assign('/login'); }));
   (async () => { await bootstrap(); settings = (await api('/settings')).data; applyTheme(settings.theme); await categories(); await load(); await startPwa(load); await startExtras(view,load); })().catch(err => notice(err.message));
 }
