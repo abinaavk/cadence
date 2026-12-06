@@ -1,5 +1,12 @@
 # Cadence
 
+Personal task and routine planner — Flask, SQLite, installable PWA, weekday schedules and offline sync.
+
+**Tech stack:** Python, Flask, SQLite, Jinja, JavaScript, CSS, service worker and optional Web Push.
+
+**Status:** TODO — owner to confirm active / finished / archived. See the existing verification notes for current implementation limits.
+
+
 A personal task and routine planner using Python, Flask, SQLite, Jinja, vanilla JavaScript and plain CSS. Schedules use **Asia/Kolkata**, with Monday-first weeks.
 
 ## Delivery status
@@ -130,3 +137,7 @@ The browser scripts use disposable databases/accounts and close their servers. T
 ### Desktop and mobile workspace
 
 Today uses a seven-day selector and an agenda grouped by time of day. Desktop places progress, routines and quick add beside the agenda; mobile uses a single column, fixed bottom navigation and a full-height task editor. Daily reflection expands when needed. The interface supports light/dark themes, keyboard navigation and reduced motion. See `docs/design-folio.md` for the design choices and responsive validation.
+
+## Reuse
+
+TODO: Confirm whether this project is intended for reuse and choose a project license. Existing dependency/font/vendor notices keep their own terms; they do not license this entire repository.
