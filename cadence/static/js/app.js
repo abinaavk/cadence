@@ -50,6 +50,32 @@ if ($('tasks')) {
   $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
   $('stats-from').value = offsetDate(localToday, -29);
   $('today-overview').hidden = view !== 'today';
+  $('week-strip').hidden = view !== 'today';
+  document.querySelector('.workspace-grid').classList.toggle('single-column', view !== 'today');
+  $('agenda-title').textContent = {today:'Your schedule',week:'Weekly planner',month:'Monthly overview',stats:'Your progress',routines:'Build your rhythm',settings:'Preferences'}[view];
+  if (view === 'today') {
+    // Keep auxiliary tools beside the agenda on desktop and after it on mobile.
+    $('day-support').append($('countdown-section'), $('quick-section'), $('review-section'));
+  }
+  if (view === 'routines') document.querySelector('.agenda-column').append($('routine-section'));
+  if (view === 'settings') document.querySelector('.agenda-column').append($('appearance'),$('extras-settings'));
+  document.querySelector('.agenda-heading').hidden = ['routines','settings'].includes(view);
+  function weekStrip() {
+    if (view !== 'today') return;
+    const dt = $('date').value;
+    const start = rangeFor('week', dt).from;
+    const restoreFocus = $('week-strip').contains(document.activeElement);
+    $('week-strip').replaceChildren(...Array.from({length:7}, (_,i) => {
+      const date = offsetDate(start,i), d = new Date(date+'T12:00:00Z');
+      const b = el('button'); b.type='button';
+      b.setAttribute('aria-label',dateLabel(date)); b.setAttribute('aria-pressed',String(date===dt));
+      if(date===localToday) b.classList.add('is-today');
+      b.append(el('span',d.toLocaleDateString('en-IN',{weekday:'short',timeZone:'UTC'})),el('strong',String(d.getUTCDate())),el('small',date===localToday?'Today':'', 'day-indicator'));
+      b.addEventListener('click',()=>{ $('date').value=date; $('date').dispatchEvent(new Event('change')); }); return b;
+    }));
+    if (restoreFocus) $('week-strip').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  }
+
   document.querySelector('.planner-search').hidden = ['settings','routines'].includes(view);
   $('filters').hidden = ['settings','routines'].includes(view);
   $('range-controls').hidden = !['week', 'month'].includes(view);
@@ -158,6 +184,7 @@ if ($('tasks')) {
     const box = el('article', undefined, 'task');
     box.dataset.id = row.id;
     box.dataset.status = row.status;
+    box.dataset.priority = row.priority;
     if (view === 'week' && row.status === 'pending') {
       box.draggable = true;
       box.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify({id: row.id, ver: row.ver})));
@@ -177,7 +204,8 @@ if ($('tasks')) {
     }));
     label.append(check, title);
     box.append(label);
-    const meta = [row.due_time, row.est_min ? row.est_min + ' min' : '', row.status === 'skipped' ? 'Skipped' : ''].filter(Boolean);
+    const time = row.due_time ? new Date('2000-01-01T'+row.due_time).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : '';
+    const meta = [time, row.est_min ? row.est_min + ' min' : '', row.status === 'skipped' ? 'Skipped' : ''].filter(Boolean);
     if (row.plan_date !== row.orig_date) meta.push('Moved from ' + row.orig_date + ' to ' + row.plan_date);
     if (row.plan_date < $('date').value) meta.push('Planned ' + row.plan_date);
     box.append(el('p', meta.join(' · '), 'task-meta'));
@@ -231,6 +259,7 @@ if ($('tasks')) {
     if (!dt || ['settings','routines'].includes(view)) { $('tasks').replaceChildren(); $('tasks').setAttribute('aria-busy', 'false'); return; }
     $('tasks').setAttribute('aria-busy', 'true');
     $('date-heading').textContent = dateLabel(dt);
+    weekStrip();
     try {
       const range = rangeFor(view, dt, $('stats-from').value, $('stats-to').value);
       await api('/occurrences/ensure', 'POST', range);

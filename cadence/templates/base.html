@@ -22,7 +22,7 @@
   <a href="/stats" {{ 'aria-current=page' if view=='stats' }}>{{ icon('M4 3v18h17 M8 16v-4 M13 16V8 M18 16V5') }}Stats</a>
   <a class="desktop-routines" href="/routines" {{ 'aria-current=page' if view=='routines' }}>{{ icon('M4 7h14l-3-3 M20 17H6l3 3 M20 7v5 M4 17v-5') }}Routines</a>
   <a href="/settings" {{ 'aria-current=page' if view=='settings' }}>{{ icon('M4 7h16 M4 17h16 M8 4v6 M16 14v6') }}<span class="desktop-label">Settings</span><span class="mobile-label">More</span></a>
-  <p class="nav-note"><strong>A little better,<br>every day.</strong><span>Small steps. Steady progress.</span></p>
+  <div class="nav-note"><span class="nav-note-icon" aria-hidden="true">◷</span><strong>Your pace.<br>Your progress.</strong><span>One task at a time.</span><kbd>N</kbd> <span class="shortcut-note">New task</span></div>
   </nav>{% endif %}
   <main id="main">{% block content %}{% endblock %}</main>
   <p id="notice" role="status" aria-live="polite"></p>

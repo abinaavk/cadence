@@ -45,11 +45,18 @@ def run():
                 page.get_by_label("Password", exact=True).fill("disposable smoke password")
                 page.get_by_role("button", name="Sign in", exact=True).click()
                 expect(page.get_by_role("heading", name="Today", exact=True)).to_be_visible()
+                expect(page.locator('#week-strip button')).to_have_count(7)
+                expect(page.locator('#week-strip [aria-pressed="true"]')).to_have_attribute('aria-label','Monday, 7 December')
+                page.screenshot(path='output/cadence-redesign-empty-mobile.png')
                 page.get_by_role("button", name="Add your first task", exact=True).click()
+                assert page.locator('#editor').bounding_box()['height'] == 844
                 page.locator("#task-form").get_by_label("Title", exact=True).fill("Physics revision")
                 page.locator('#task-form select[name="kind"]').select_option("weekdays")
                 page.get_by_role("button", name="Monday", exact=True).click()
                 page.get_by_role("button", name="Wednesday", exact=True).click()
+                for target in page.locator('.weekdays button').all():
+                    assert target.bounding_box()['width'] >= 44
+                    assert target.bounding_box()['height'] >= 44
                 expect(page.locator("#repeat-summary")).to_have_text("Repeats on Monday and Wednesday only.")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 Path("output").mkdir(exist_ok=True)
@@ -67,10 +74,13 @@ def run():
                 page.locator(".task-title input").uncheck()
                 expect(page.locator("#summary")).to_have_text("0 of 1 active tasks complete")
                 page.get_by_role("button",name="Filters",exact=True).click()
-                page.locator("#date").fill("2026-12-08")
+                page.locator('#week-strip button').nth(1).click()
+                expect(page.locator('#date')).to_have_value('2026-12-08')
+                expect(page.locator('#week-strip button').nth(1)).to_be_focused()
                 expect(page.locator("#summary")).to_have_text("No tasks scheduled for this day.")
                 expect(page.locator(".task")).to_have_count(0)
-                page.locator("#date").fill("2026-12-09")
+                page.locator('#week-strip button').nth(2).click()
+                expect(page.locator('#date')).to_have_value('2026-12-09')
                 expect(page.locator(".task-title")).to_have_text("Physics revision")
                 page.set_viewport_size({"width": 1365, "height": 900})
                 page.screenshot(path="output/cadence-core-desktop.png", full_page=True)
@@ -150,6 +160,7 @@ def run():
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                     assert page.locator('#add').bounding_box()['height'] >= 44
+                    assert page.locator('#week-strip button').first.bounding_box()['width'] >= 44
                 page.set_viewport_size({'width':390,'height':844})
                 page.get_by_role('button',name='Switch color theme').click()
                 expect(page.locator('html')).to_have_attribute('data-theme','dark')
@@ -158,12 +169,35 @@ def run():
                 page.set_viewport_size({'width':1365,'height':900})
                 page.evaluate('scrollTo(0,0)')
                 page.screenshot(path='output/cadence-folio-today-desktop.png', full_page=True)
+                # Layout and navigation behave as separate desktop and mobile compositions.
+                agenda = page.locator('.agenda-column').bounding_box()
+                support = page.locator('#today-overview').bounding_box()
+                assert support['x'] > agenda['x'] + agenda['width']
+                for width in [320,390,768,1024,1365,1920]:
+                    page.set_viewport_size({'width':width,'height':900})
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    expect(page.locator('#search')).to_be_visible()
+                    assert page.locator('#add').bounding_box()['height'] >= 44
+                    assert page.locator('#week-strip button').first.bounding_box()['width'] >= 44
+                page.set_viewport_size({'width':390,'height':844})
+                page.locator('#week-strip button').nth(1).click()
+                expect(page.locator('#date')).to_have_value('2026-12-08')
+                page.locator('#reflection-details > summary').click()
+                page.locator('#review-note').fill('Tuesday has its own note.')
+                page.get_by_role('button',name='Save reflection',exact=True).click()
+                expect(page.locator('#notice')).to_have_text('Reflection saved.')
+                page.locator('#week-strip button').first.click()
+                expect(page.locator('#review-note')).to_have_value('')
+                page.locator('#week-strip button').nth(1).click()
+                expect(page.locator('#review-note')).to_have_value('Tuesday has its own note.')
+                page.locator('#week-strip button').first.click()
+                page.locator('#reflection-details > summary').click()
                 assert not errors, errors
                 browser.close()
         finally:
             server.shutdown()
             thread.join(timeout=5)
-        print(json.dumps({"result": "passed", "viewports": ["390x844", "1365x900"], "checks": ["login", "Mon + Wed picker", "save", "complete", "undo", "no Tuesday task", "Wednesday task", "series scope", "add Friday", "week move by date", "calendar historical detail", "theme persistence", "reduced motion", "completion focus", "timeline order", "DM Sans loaded", "empty-day add action", "clear search filters", "daily widgets", "320/768 widths", "44px add action"], "page_errors": errors}))
+        print(json.dumps({"result": "passed", "viewports": ["390x844", "1365x900"], "checks": ["login", "Mon + Wed picker", "save", "complete", "undo", "no Tuesday task", "Wednesday task", "series scope", "add Friday", "week move by date", "calendar historical detail", "theme persistence", "reduced motion", "completion focus", "timeline order", "DM Sans loaded", "empty-day add action", "clear search filters", "daily widgets", "320/768 widths", "44px add action", "week strip click and keyboard focus", "date-specific reflection via day strip", "full-height mobile editor", "320–1920 widths", "desktop supporting column"], "page_errors": errors}))
 
 
 if __name__ == "__main__":

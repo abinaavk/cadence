@@ -32,3 +32,40 @@ Cadence uses DM Sans with an included OFL license and self-hosted Latin variable
 - Service-worker cache version is advanced so installed clients can receive the updated shell and font through the existing Update ready flow.
 
 No schema migration or database/account recreation is required for this refresh. ATS must load the published release; screenshots from the disposable local account do not establish a live deployment update.
+
+
+## Desktop and mobile redesign — 6 December 2026
+
+The user rejected the first refresh as insufficiently usable. This pass applies the public [frontend-design skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md), read directly before implementation. The subject is the daily task agenda, so the design emphasizes dated work and completion rather than a stack of summary cards. The existing approved application architecture and features remain the basis of this redesign.
+
+Design tokens: background `#f6f7f4`, paper `#ffffff`, text `#26382d`, muted text `#67756a`, sage `#42694f`, soft sage `#edf2e9`. DM Sans remains the shared Folio typeface. Dark mode uses a forest background, legible pale text and a lighter sage action color. Titles are left aligned, with distinct sizes for page, agenda, section and task hierarchy.
+
+Desktop layout:
+
+```text
+Sidebar | Today / date                         Add task
+        | Mon Tue Wed Thu Fri Sat Sun
+        | Agenda and search       | Daily progress
+        | Morning tasks           | Routine shortcut
+        | Afternoon tasks         | Quick add
+        | Evening tasks           | Reflection (collapsed)
+```
+
+Mobile layout:
+
+```text
+Brand / account
+Today / date                 Add task
+Mon Tue Wed Thu Fri Sat Sun
+Agenda / completed count
+Search / date / filters
+Tasks grouped by time of day
+Compact progress / supporting tools
+Today   Week   Month   Stats   More
+```
+
+The shared first refresh placed four summary widgets and sync controls above the agenda. This pass replaces that hierarchy with a seven-day date strip, a primary agenda and a secondary desktop column. Mobile presents tasks first and uses an independent compact support layout; it is not a scaled desktop grid. Empty days provide both a task action and a routine link. Full-height mobile task editing retains alarm-style weekday toggles and visible Save/Cancel actions. The seven-day strip preserves keyboard focus and dispatches the same date-change event as the date input, including review/rest-day refresh. Reflection is collapsed until requested. Notification text does not intercept taps, and document scroll padding protects controls from the fixed mobile navigation. Routines and Settings use full-width content within the same shell. Week, Month, Stats, Login, dialogs and extras share the revised token system and responsive controls.
+
+Self-critique removed decorative eyebrows, repeated summary cards and the always-open reflection form. Screenshot review was performed on populated/empty mobile views, desktop, dark mode and the task editor. The automated planner checks cover widths 320, 390, 768, 1024, 1365 and 1920; completion/undo, recurrence, movement, day selection, date-specific notes and keyboard focus were exercised. Separate real-browser offline and extras flows check the service worker and critical interactions. These are local disposable-account results, not production acceptance.
+
+Cache version is `cadence-shell-v6`. Port stays 8002. ATS must update and restart the app, then installed clients can accept Update ready after syncing pending work. No data migration or account recreation is required. Production rollout and user review remain distinct from local browser evidence.

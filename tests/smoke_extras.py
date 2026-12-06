@@ -57,6 +57,7 @@ def run():
                 page.get_by_role("button",name="Finish focus",exact=True).click()
                 expect(page.locator("#focus-strip")).to_be_hidden()
                 page.locator('.navigation a[href="/today"]').click()
+                page.locator("#reflection-details > summary").click()
                 page.locator("#review-note").fill("A steady day.")
                 page.get_by_role("button",name="Save reflection",exact=True).click()
                 expect(page.locator("#notice")).to_have_text("Reflection saved.")

@@ -16,6 +16,7 @@ export function renderView(view, data, ctx) {
   const metric = (label, value, note) => { const n = el('div', undefined, 'metric'); n.append(el('span', label), el('strong', value)); if (note) n.append(el('small', note)); return n; };
   if (view === 'today') {
     const p = data.progress;
+    $('agenda-count').textContent = p.total ? p.done + ' of ' + p.total + ' complete' : 'A fresh start';
     $('remaining-count').textContent = String(p.total - p.done);
     $('planned-minutes').textContent = String(p.minutes);
     $('overdue-count').textContent = String(data.groups.Overdue.length);
@@ -38,7 +39,9 @@ export function renderView(view, data, ctx) {
     if (!total) {
       const filtered = ['search','filter-category','filter-priority','filter-status'].some(id => $(id).value);
       const node = empty(filtered ? 'No matching tasks.' : 'A clear day ahead.', filtered ? 'Try another search or clear your filters.' : 'Add a task for this date, or use a routine to plan your day.');
+      if (!filtered) { const mark=el('div',undefined,'empty-art'); mark.setAttribute('aria-hidden','true'); for(let i=0;i<3;i++) mark.append(el('span',i===0?'✓':'')); node.prepend(mark); }
       node.append(btn(filtered ? 'Clear filters' : 'Add your first task', () => { if (!filtered) return addDay(data.date); for (const id of ['search','filter-category','filter-priority','filter-status']) $(id).value = ''; return load(); }));
+      if (!filtered) { const link=el('a','Choose a routine'); link.href='/routines'; node.append(link); }
       box.append(node);
     }
   }

@@ -122,4 +122,9 @@ Run the cumulative API suite and all browser checks:
 .venv/bin/python tests/smoke_extras.py
 ```
 
-The browser scripts use disposable databases/accounts and close their servers. The acceptance record lists results and environment-specific browser setup. Production pins include Flask/Werkzeug/Jinja, Gunicorn, pywebpush and their dependencies; pytest/Playwright remain development-only. The locally hosted serif font includes its license. No frontend framework or Node build step is required.
+The browser scripts use disposable databases/accounts and close their servers. The acceptance record lists results and environment-specific browser setup. Production pins include Flask/Werkzeug/Jinja, Gunicorn, pywebpush and their dependencies; pytest/Playwright remain development-only. The self-hosted DM Sans variable font includes its license. No frontend framework or Node build step is required.
+
+
+### Desktop and mobile workspace
+
+Today uses a seven-day selector and an agenda grouped by time of day. Desktop places progress, routines and quick add beside the agenda; mobile uses a single column, fixed bottom navigation and a full-height task editor. Daily reflection expands when needed. The interface supports light/dark themes, keyboard navigation and reduced motion. See `docs/design-folio.md` for the design choices and responsive validation.

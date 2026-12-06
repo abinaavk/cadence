@@ -168,3 +168,24 @@ Read Folio's `src/styles.css`, `src/main.jsx`, `src/App.jsx` and `src/ui.jsx` at
 Browser command uses `PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright`, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf` and `LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu`. Checks use disposable accounts/databases and stop their local servers.
 
 The release changes presentation and UI interactions only. No schema migration, account recreation, production-data mutation or port change is required. Previous startup and trusted-host repairs are preserved. Publication is distinct from ATS deployment: the operator must use Update now and Restart/Redeploy, then open Cadence. Installed clients can use Update ready after the new worker downloads. No ATS terminal or administration capability is available in this run; live private task flow remains unverified without that rollout/account access.
+
+## Desktop and mobile redesign — 6 December 2026
+
+After the user rejected the first visual refresh, rebuilt the presentation around the daily agenda using the public frontend-design skill. Desktop has a supporting column; mobile has bottom navigation, a compact agenda and a full-height editor. Both retain Folio's DM Sans and sage family. The new week strip changes the actual selected date, preserves keyboard focus and updates date-specific reflections/rest days. Optional reflection stays collapsed. Notification text does not intercept taps; scroll spacing protects controls from the fixed bottom bar.
+
+| Check | Result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q` | **74 passed** |
+| `tests/smoke_browser.py` | Passed: task creation/editing, Mon+Wed recurrence, complete/undo, selected-day navigation, keyboard focus after a day change, empty-day actions, search/filter recovery, planner movement, calendar detail, themes, reduced motion and no page errors |
+| Responsive browser checks | No document overflow at 320, 390, 768, 1024, 1365 and 1920px; desktop agenda/support columns checked; mobile editor fills the 844px viewport; selected-day and weekday controls retain 44px targets |
+| Date-specific reflection | Week strip opens Tuesday's note, Monday stays separate, and returning to Tuesday restores its saved note |
+| `tests/smoke_offline.py` | Passed with v6 cached shell: offline reload, complete/undo, edit/create, persistent outbox, replay/reconnect, cached-day moves and no page errors |
+| `tests/smoke_extras.py` | Passed: quick add, focus recovery, expanded reflection/rest day, reminders, explicit conflict resolution, countdown, routines, password-unlocked backup and reviewed JSON import/export; no page errors |
+| Gunicorn config, JS syntax and `git diff --check` | Passed |
+| Visual inspection | Populated desktop and mobile, dark mobile, mobile empty state and weekday editor inspected from real rendered screens |
+
+The extras browser flow caught a notification intercepting the Sync action after the footer relocation. Fixed non-interactive notification hit testing and document scroll padding, then reran the affected flow successfully. This is resolved test evidence, not a remaining failure.
+
+Browser runs use `PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright`, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf` and `LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu`. All accounts/databases are disposable; local test servers stop afterward. No production task data or credentials were accessed.
+
+Port stays **8002**. No migration or account recreation is needed. Cache version is `cadence-shell-v6`. The ATS operator must use Update now and Restart/Redeploy; an installed client can then accept Update ready after syncing pending work. Publishing source and local screenshots does not verify that live rollout. The desktop/mobile user review and rollout confirmation remain pending.

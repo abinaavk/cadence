@@ -1,4 +1,4 @@
-const CACHE='cadence-shell-v5';
+const CACHE='cadence-shell-v6';
 const ASSETS=['/offline','/manifest.webmanifest','/static/css/base.css','/static/js/app.js','/static/js/api.js','/static/js/views.js','/static/js/db.js','/static/js/pwa.js','/static/js/extras.js','/static/fonts/dm-sans-latin.woff2','/static/icons/icon-192.png','/static/icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
