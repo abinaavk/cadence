@@ -3,21 +3,15 @@
     <div class="heading"><h2 id="editor-title">Add task</h2><button type="button" data-close="editor" aria-label="Close task editor">×</button></div>
     <label id="scope-label" hidden>Edit<select name="scope"><option value="occurrence">This occurrence</option><option value="series">This and future</option></select></label>
     <label>Title<input name="title" required maxlength="200" autofocus></label>
-    <label>Notes<textarea name="notes" maxlength="10000" rows="3"></textarea></label>
     <div class="fields">
-      <label>Category<select name="cat_id"><option value="">No category</option></select></label>
-      <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
       <label>Due time<input type="time" name="due_time"></label>
-      <label>Estimated minutes<input type="number" name="est_min" min="1" max="1440"></label>
+      <label>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label>
     </div>
-    <details id="new-category"><summary>Create a category</summary><div class="toolbar"><label>Category name<input id="category-name" maxlength="80"></label><button id="create-category" type="button">Create category</button></div></details>
     <fieldset id="series-fields">
       <legend>Schedule</legend>
       <div class="fields">
         <label>Start date<input name="anchor_date" type="date" required></label>
-        <label>Organize under<select name="cadence"><option value="once">One-off</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
         <label>Repeat<select name="kind"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekdays">Chosen weekdays</option><option value="interval">Every N days</option><option value="weekly">Once a week</option><option value="monthly">Monthly date</option></select></label>
-        <label>End date (optional)<input name="end_date" type="date"></label>
       </div>
       <fieldset id="weekday-field" hidden><legend>Repeat on</legend><div class="weekdays" role="group" aria-label="Days of the week">
         <button type="button" data-day="0" aria-label="Monday" aria-pressed="false">Mon</button>
@@ -30,12 +24,21 @@
       </div><p id="repeat-summary" aria-live="polite">Select one or more days.</p></fieldset>
       <label id="interval-field" hidden>Repeat every N days<input name="step_days" type="number" min="1" max="365" value="2"></label>
       <label id="month-field" hidden>Day of month<input name="month_day" type="number" min="1" max="31" value="1"><small>Shorter months use their last day.</small></label>
+      <details class="editor-extra" id="schedule-extra"><summary>More schedule options</summary>
+      <label>Organize under<select name="cadence"><option value="once">One-off</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
+      <label>End date (optional)<input name="end_date" type="date"></label>
       <label>If missed<select name="missed_policy"><option value="ask">Ask me</option><option value="carry">Carry to the current day</option><option value="skip">Skip automatically</option></select></label>
       <label id="effective-label" hidden>Apply from<input name="effective_date" type="date"><small>Completed and individually changed occurrences keep their history.</small></label>
       <label>Subtasks (one per line)<textarea name="subtasks" rows="3" maxlength="10000"></textarea></label>
+      </details>
     </fieldset>
+    <details class="editor-extra" id="task-extra"><summary>Notes, category &amp; estimate</summary>
+      <label>Notes<textarea name="notes" maxlength="10000" rows="3"></textarea></label>
+      <div class="fields"><label>Category<select name="cat_id"><option value="">No category</option></select></label><label>Estimated minutes<input type="number" name="est_min" min="1" max="1440"></label></div>
+      <details id="new-category"><summary>Create a category</summary><div class="toolbar"><label>Category name<input id="category-name" maxlength="80"></label><button id="create-category" type="button">Create category</button></div></details>
+    </details>
     <p class="error" id="editor-error" role="alert"></p>
-    <div class="toolbar"><button type="submit">Save task</button><button type="button" data-close="editor">Cancel</button></div>
+    <div class="toolbar editor-footer"><button type="submit">Save task</button><button type="button" data-close="editor">Cancel</button></div>
   </form>
 </dialog>
 <dialog id="move-dialog" aria-labelledby="move-title"><form id="move-form">

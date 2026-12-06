@@ -4,9 +4,9 @@ A personal task and routine planner using Python, Flask, SQLite, Jinja, vanilla 
 
 ## Delivery status
 
-All four application phases are implemented and verified locally. The user selected **concept 3**, the warm cream home-screen design. Today, Week, Month, Stats and Settings now use cream surfaces, terracotta accents, olive badges and a locally hosted serif heading font, with warm dark and device themes. The generated concept is the visual reference; this delivery makes no claim of exact Folio matching.
+All four application phases are implemented. The UI now follows [Folio Finance](https://github.com/abinaavk/folio-finance/tree/7fa6742a47348c52fe186ac85025f1449f76dcb7/src): self-hosted DM Sans, sage accents, white cards, compact headings and matching dark surfaces. The latest user direction replaces the earlier warm-cream concept. See [design references and usability changes](docs/design-folio.md).
 
-The delivery includes installable PWA assets, offline task outbox and explicit conflict resolution, reminder subscriptions and a separate worker, quick add, editable routine templates, focus sessions, countdowns, reflections/rest days, JSON/CSV transfer, private backups and deployment files. The app has not been deployed. Actual push receipt and physical-device installation still require a configured host/device.
+The delivery includes installable PWA assets, offline task outbox and explicit conflict resolution, reminders with a separate worker, quick add, routine templates, focus sessions, countdowns, reflections/rest days, JSON/CSV transfer, private backups and deployment files. The existing public deployment is operator-managed through ATS Monitor. UI publication and live rollout are recorded separately in [acceptance](docs/acceptance.md). Actual push receipt and physical-device installation require a configured opt-in device.
 
 The core includes single-user login, hashed passwords, opaque sessions, CSRF, category/task CRUD, checklist definitions and dated checklist snapshots, recurrence, complete/undo, skip/undo, rescheduling/carrying, history and conflict detection. All implemented screens use the same `/api/v1` API documented in [docs/api-v1.md](docs/api-v1.md).
 

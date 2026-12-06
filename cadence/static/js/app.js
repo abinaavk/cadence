@@ -47,9 +47,10 @@ if ($('tasks')) {
   else {try{const clock=JSON.parse(localStorage.getItem('cadence-clock'));if(clock){const dt=new Date(Date.parse(clock.server)+Math.max(0,Date.now()-clock.client));$('date').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt);}}catch{}}
   const localToday = $('date').value;
   let selected, task, moving, deleting, cats = [], loading = 0, settings, selectedDay;
-  $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Your space' : view[0].toUpperCase() + view.slice(1);
+  $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
   $('stats-from').value = offsetDate(localToday, -29);
-  $('today-progress').hidden = view !== 'today';
+  $('today-overview').hidden = view !== 'today';
+  document.querySelector('.planner-search').hidden = ['settings','routines'].includes(view);
   $('filters').hidden = ['settings','routines'].includes(view);
   $('range-controls').hidden = !['week', 'month'].includes(view);
   $('stats-controls').hidden = view !== 'stats';
@@ -119,8 +120,11 @@ if ($('tasks')) {
     $('effective-label').hidden = !row;
     field('scope').value = 'occurrence';
     fill(row);
+    $('task-extra').open = Boolean(row && (row.notes || row.est_min || row.cat_id));
+    $('schedule-extra').open = Boolean(task && (task.rule?.end_date || task.subtasks?.length || task.missed_policy !== 'ask'));
     scopeFields();
     $('editor').showModal();
+    field('title').focus();
   }
   $('add').addEventListener('click', e => busy(e.target, () => editor(null)));
   form.addEventListener('submit', e => {
@@ -153,6 +157,7 @@ if ($('tasks')) {
   function card(row) {
     const box = el('article', undefined, 'task');
     box.dataset.id = row.id;
+    box.dataset.status = row.status;
     if (view === 'week' && row.status === 'pending') {
       box.draggable = true;
       box.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', JSON.stringify({id: row.id, ver: row.ver})));
@@ -178,9 +183,11 @@ if ($('tasks')) {
     box.append(el('p', meta.join(' · '), 'task-meta'));
     const tags = el('div', undefined, 'tags');
     if (row.cat_name) tags.append(el('span', row.cat_name, 'badge'));
-    if (row.priority !== 'normal') tags.append(el('span', row.priority === 'high' ? 'High priority' : 'Low priority', 'badge'));
+    if (row.priority !== 'normal') tags.append(el('span', row.priority === 'high' ? 'High priority' : 'Low priority', 'badge priority-' + row.priority));
     if (tags.childNodes.length) box.append(tags);
-    if (row.notes) box.append(el('p', row.notes, 'task-notes'));
+    const detail = el('details', undefined, 'task-detail');
+    if (row.notes || row.subtasks.length) { detail.append(el('summary', row.subtasks.length ? 'Checklist · ' + row.subtasks.filter(s => s.done_at).length + '/' + row.subtasks.length + ' done' : 'Notes')); box.append(detail); }
+    if (row.notes) detail.append(el('p', row.notes, 'task-notes'));
     for (const sub of row.subtasks) {
       const lab = el('label', undefined, 'inline');
       const cb = el('input'); cb.type = 'checkbox'; cb.checked = Boolean(sub.done_at); cb.disabled = row.status !== 'pending';
@@ -188,11 +195,14 @@ if ($('tasks')) {
         try { await api('/occurrence-subtasks/' + sub.id + '/completion', cb.checked ? 'PUT' : 'DELETE', {base_ver: sub.ver}); await load(); }
         catch (err) { cb.checked = Boolean(sub.done_at); throw err; }
       }));
-      lab.append(cb, el('span', sub.title)); box.append(lab);
+      lab.append(cb, el('span', sub.title)); detail.append(lab);
     }
     if (row._pendingNew) { box.append(el('p','Saved offline · Schedule pending validation','task-meta')); check.disabled=true; return box; }
     const bar = el('div', undefined, 'toolbar');
-    button('Edit', () => editor(row), bar);
+    const primary = el('div', undefined, 'toolbar task-primary-actions');
+    button('Edit', () => editor(row), primary);
+    if (row.status === 'pending') button('Focus', () => focusTask(row), primary);
+    box.append(primary);
     if (row.status === 'pending') {
       button('Move', async () => {
         moving = row; $('move-form').reset(); $('move-error').textContent = '';
@@ -203,7 +213,7 @@ if ($('tasks')) {
       if (row.overdue) button('Carry to today', async () => { await api('/occurrences/' + row.id + '/schedule', 'PUT', {base_ver: row.ver, plan_date: localToday, mode: 'carry'}); await load(); }, bar);
       button('Skip', async () => { await api('/occurrences/' + row.id + '/skip', 'PUT', {base_ver: row.ver}); await load(); }, bar);
     } else if (row.status === 'skipped') button('Undo skip', async () => { await api('/occurrences/' + row.id + '/skip', 'DELETE', {base_ver: row.ver}); await load(); }, bar);
-    button('Focus', () => focusTask(row), bar);
+
     button('Reminders', () => editReminders(row.tid), bar);
     button('History', async () => {
       const rows = await all('/occurrences/' + row.id + '/history');
@@ -279,7 +289,7 @@ if ($('tasks')) {
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;
     if (e.key.toLowerCase() === 'n') { e.preventDefault(); editor(null).catch(err => notice(err.message)); }
-    if (e.key === '/') { e.preventDefault(); $('search').focus(); }
+    if (e.key === '/') { e.preventDefault(); if (['settings','routines','stats'].includes(view)) return; $('search').focus(); }
   });
   $('move-form').addEventListener('submit', e => {
     e.preventDefault(); $('move-error').textContent = '';

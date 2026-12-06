@@ -148,3 +148,23 @@ ATS configuration and update/restart cannot be operated from this session.
 The live HTTPS deployment remains unverified after publication; the operator
 must update/restart it and confirm the login page opens. Existing databases and
 accounts do not need to be recreated for this configuration-only repair.
+
+## Folio-inspired usability refresh — 6 December 2026
+
+Latest user direction: inspect `folio-finance` and improve Cadence's theme, fonts, widgets and usability. This supersedes the initial concept 3 visual direction; the approved stack, domain rules and phases remain intact.
+
+Read Folio's `src/styles.css`, `src/main.jsx`, `src/App.jsx` and `src/ui.jsx` at commit `7fa6742a47348c52fe186ac85025f1449f76dcb7`. Implemented self-hosted DM Sans (OFL license included), Folio's sage palette and light/dark surfaces, compact headings, white task cards, outlined navigation, direct desktop Routines, daily summary widgets and accessible touch controls. Date/search remain visible; optional filters expand. Edit and Focus are directly available; notes/checklists and less common actions expand. Simplified the editor while preserving alarm-style weekdays and occurrence/series scope. Empty searches offer Clear filters; empty dates offer Add your first task. Reflection summary now updates after task completion. Service-worker cache advanced to `cadence-shell-v5` and includes the font. See `docs/design-folio.md` for exact sources and adaptations.
+
+| Verification | Result |
+| --- | --- |
+| `.venv/bin/python -m pytest -q` | **74 passed** |
+| `tests/smoke_browser.py` | Passed: login, font load, empty-day CTA, Mon+Wed, complete/undo, series edit, week move and drag, month details, theme persistence, search recovery, widgets, keyboard focus and reduced motion; no page errors |
+| Browser widths | 390×844, 1365×900; additional no-overflow/44px Add checks at 320px and 768px |
+| `tests/smoke_offline.py` | Passed: active service worker, offline reload, complete/undo/edit/create, persistent outbox, reconnect, move between cached days; no page errors |
+| `tests/smoke_extras.py` | Passed: quick add, focus pause/reload/resume/stop, review/rest day, reminder, explicit conflict resolution, countdowns, routine edit/apply, backup download and JSON transfer; no page errors |
+| Gunicorn config, JS syntax, `git diff --check` | Passed |
+| Visual inspection | Mobile light/dark, desktop Today and weekday editor inspected from real rendered screens |
+
+Browser command uses `PLAYWRIGHT_BROWSERS_PATH=/tmp/cadence-playwright`, `PLAYWRIGHT_NODEJS_PATH=/usr/local/bin/node`, `FONTCONFIG_FILE=/tmp/cadence-browser-runtime/fonts.conf` and `LD_LIBRARY_PATH=/tmp/cadence-browser-runtime/root/usr/lib/x86_64-linux-gnu`. Checks use disposable accounts/databases and stop their local servers.
+
+The release changes presentation and UI interactions only. No schema migration, account recreation, production-data mutation or port change is required. Previous startup and trusted-host repairs are preserved. Publication is distinct from ATS deployment: the operator must use Update now and Restart/Redeploy, then open Cadence. Installed clients can use Update ready after the new worker downloads. No ATS terminal or administration capability is available in this run; live private task flow remains unverified without that rollout/account access.

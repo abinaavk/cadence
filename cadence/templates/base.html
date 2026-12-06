@@ -4,23 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#faf5ed">
+  <meta name="theme-color" content="#f7f8f5">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
   <title>Cadence · Your daily rhythm</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </head>
+{% macro icon(path) %}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ path }}"/></svg>{% endmacro %}
 <body class="{{ 'signed-in' if g.user or offline else 'signed-out' }}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="/today" class="brand"><span class="brand-mark" aria-hidden="true">❧</span> Cadence<span class="brand-caption">Find your rhythm.</span></a>{% if g.user %}<a class="account" href="/settings" aria-label="Account and settings">{{ g.user.name[:1]|upper }}</a>{% endif %}</header>
+  <header><a href="/today" class="brand"><span class="brand-mark" aria-hidden="true">c</span><span>cadence<span class="brand-period">.</span><span class="brand-caption">YOUR DAILY WORKSPACE</span></span></a>{% if g.user %}<a class="account" href="/settings" aria-label="Account and settings">{{ g.user.name[:1]|upper }}</a>{% endif %}</header>
   {% if g.user or offline %}<nav class="navigation" aria-label="Main navigation">
-  <a href="/today" {{ 'aria-current=page' if view=='today' }}><span aria-hidden="true">◷</span>Today</a>
-  <a href="/week" {{ 'aria-current=page' if view=='week' }}><span aria-hidden="true">▤</span>Week</a>
-  <a href="/month" {{ 'aria-current=page' if view=='month' }}><span aria-hidden="true">▦</span>Month</a>
-  <a href="/stats" {{ 'aria-current=page' if view=='stats' }}><span aria-hidden="true">▥</span>Stats</a>
-  <a href="/settings" {{ 'aria-current=page' if view=='settings' }}><span aria-hidden="true">•••</span>More</a>
-  <p class="nav-note">Small steps.<br>Steady progress.</p>
+  <a href="/today" {{ 'aria-current=page' if view=='today' }}>{{ icon('M12 8v4l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0') }}Today</a>
+  <a href="/week" {{ 'aria-current=page' if view=='week' }}>{{ icon('M4 4h16v16H4z M4 9h16 M9 9v11 M15 9v11 M8 2v4 M16 2v4') }}Week</a>
+  <a href="/month" {{ 'aria-current=page' if view=='month' }}>{{ icon('M4 4h16v16H4z M4 9h16 M8 2v4 M16 2v4 M8 13h1 M12 13h1 M16 13h1 M8 17h1 M12 17h1') }}Month</a>
+  <a href="/stats" {{ 'aria-current=page' if view=='stats' }}>{{ icon('M4 3v18h17 M8 16v-4 M13 16V8 M18 16V5') }}Stats</a>
+  <a class="desktop-routines" href="/routines" {{ 'aria-current=page' if view=='routines' }}>{{ icon('M4 7h14l-3-3 M20 17H6l3 3 M20 7v5 M4 17v-5') }}Routines</a>
+  <a href="/settings" {{ 'aria-current=page' if view=='settings' }}>{{ icon('M4 7h16 M4 17h16 M8 4v6 M16 14v6') }}<span class="desktop-label">Settings</span><span class="mobile-label">More</span></a>
+  <p class="nav-note"><strong>A little better,<br>every day.</strong><span>Small steps. Steady progress.</span></p>
   </nav>{% endif %}
   <main id="main">{% block content %}{% endblock %}</main>
   <p id="notice" role="status" aria-live="polite"></p>

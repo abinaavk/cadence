@@ -16,7 +16,12 @@ export function renderView(view, data, ctx) {
   const metric = (label, value, note) => { const n = el('div', undefined, 'metric'); n.append(el('span', label), el('strong', value)); if (note) n.append(el('small', note)); return n; };
   if (view === 'today') {
     const p = data.progress;
+    $('remaining-count').textContent = String(p.total - p.done);
+    $('planned-minutes').textContent = String(p.minutes);
+    $('overdue-count').textContent = String(data.groups.Overdue.length);
+    $('daily-metrics').setAttribute('aria-label', 'Daily summary for the selected date and filters');
     $('summary').textContent = p.total ? p.done + ' of ' + p.total + ' active tasks complete' : 'No tasks scheduled for this day.';
+    if ($('review-summary')) $('review-summary').textContent = $('summary').textContent;
     $('progress-count').textContent = p.done + ' of ' + p.total;
     $('progress-percent').textContent = p.total ? Math.round(p.rate) + '%' : 'A fresh start';
     $('progress-ring').setAttribute('aria-valuenow', String(p.rate || 0));
@@ -28,9 +33,14 @@ export function renderView(view, data, ctx) {
       const rows = data.groups[name]; if (!rows.length) continue;
       const section = el('section', undefined, 'timeline-section' + (name === 'Overdue' ? ' overdue-group' : ''));
       const heading = el('h2'); const icon = el('span', icons[name], 'section-icon'); icon.setAttribute('aria-hidden', 'true');
-      heading.append(icon, el('span', name)); section.append(heading, ...rows.map(card)); box.append(section); total += rows.length;
+      heading.append(icon, el('span', name), el('small', String(rows.length), 'section-count')); section.append(heading, ...rows.map(card)); box.append(section); total += rows.length;
     }
-    if (!total) box.append(empty('A little breathing room.', 'No tasks yet — add your first task when you’re ready.'));
+    if (!total) {
+      const filtered = ['search','filter-category','filter-priority','filter-status'].some(id => $(id).value);
+      const node = empty(filtered ? 'No matching tasks.' : 'A clear day ahead.', filtered ? 'Try another search or clear your filters.' : 'Add a task for this date, or use a routine to plan your day.');
+      node.append(btn(filtered ? 'Clear filters' : 'Add your first task', () => { if (!filtered) return addDay(data.date); for (const id of ['search','filter-category','filter-priority','filter-status']) $(id).value = ''; return load(); }));
+      box.append(node);
+    }
   }
   if (view === 'week') {
     $('range-label').textContent = dateLabel(data.start) + ' – ' + dateLabel(offsetDate(data.start,6));
@@ -68,7 +78,7 @@ export function renderView(view, data, ctx) {
       b.setAttribute('aria-label',dateLabel(cell.date) + ', ' + cell.done + ' of ' + cell.total + ' complete' + (cell.future ? ', future date' : ''));
       b.setAttribute('aria-pressed','false'); b.append(el('strong',String(Number(cell.date.slice(-2)))),el('small',cell.rest ? 'Rest' : cell.total ? cell.done + '/' + cell.total : '—')); grid.append(b);
     }
-    box.append(grid,el('p','— No tasks · Peach: under 50% · Olive: 50–99% · Terracotta: complete · Dashed border: future','month-legend'));
+    box.append(grid,el('p','— No tasks · Pale green: under 50% · Sage: 50–99% · Green: complete · Dashed border: future','month-legend'));
   }
   if (view === 'stats') {
     const s = data.summary;

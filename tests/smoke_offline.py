@@ -80,7 +80,7 @@ def run():
                 page.locator('#move-form input[name="plan_date"]').fill("2026-12-08")
                 page.get_by_role("button",name="Move task",exact=True).click()
                 expect(page.locator(".task-title")).to_have_count(1)
-                page.get_by_role("button",name="⌕ Filters",exact=True).click()
+                page.get_by_role("button",name="Filters",exact=True).click()
                 page.locator("#date").fill("2026-12-08")
                 expect(page.locator(".task-title")).to_have_text("Edited while offline")
                 ctx.set_offline(False)
