@@ -49,7 +49,7 @@ if ($('tasks')) {
   else {try{const clock=JSON.parse(localStorage.getItem('cadence-clock'));if(clock){const dt=new Date(Date.parse(clock.server)+Math.max(0,Date.now()-clock.client));$('date').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt);}}catch{}}
   const localToday = $('date').value;
   let selected, task, moving, deleting, cats = [], loading = 0, settings, selectedDay;
-  $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
+  $('view-title').textContent = view==='routines' ? 'Tasks' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
   $('stats-from').value = offsetDate(localToday, -29);
   $('today-overview').hidden = view !== 'today';
   $('week-strip').hidden = view !== 'today';
@@ -143,7 +143,7 @@ if ($('tasks')) {
     task = row ? (series && !navigator.onLine ? row : (await api('/tasks/' + (series ? row.id : row.tid))).data) : null;
     form.reset();
     $('editor-error').textContent = '';
-    $('editor-title').textContent = series ? 'Edit routine' : row ? 'Edit task' : view === 'routines' ? 'Add routine' : 'Add task';
+    $('editor-title').textContent = series || row ? 'Edit task' : 'Add task';
     $('scope-label').hidden = !row || series;
     $('effective-label').hidden = !row;
     field('scope').value = series ? 'series' : 'occurrence';

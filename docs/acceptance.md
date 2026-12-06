@@ -314,3 +314,13 @@ Validation:
 - Changed JavaScript passes `node --check`; `git diff --check` passes. Browser runs use the test-only runtime paths documented above and disposable accounts/databases, stopping local servers afterward.
 
 Asset version: `78b3b2180c2d642f55a6`. Public login returned HTTP 200 and still serves reflection version `be9fd5ce10c42c54504c`; the Routines release needs ATS Update now → Restart/Redeploy, then installed clients accept Update ready after syncing pending work. Port remains **8002**. No ATS administration capability is available in this run; production rollout is unverified.
+
+
+## 6 December 2026 — Rename Routines to Tasks
+
+- Phone/desktop navigation, initial server-rendered and JavaScript page headings, add/edit actions, search, counts, empty/loading/error states, Today links and Settings now say Tasks. Task packs use template wording.
+- The existing `/routines` URL, DOM identifiers, API contracts, repeating-only list, schedule defaults, personal titles and completion history remain unchanged. Asset version advances automatically because template and JavaScript content are included in its hash; no migration is required.
+- `.venv/bin/python -m pytest -q`: **78 passed**. Updated existing `tests/smoke_routines.py` and `tests/smoke_extras.py` selectors to match the labels.
+- Three browser flows passed: `smoke_routines.py`, `smoke_extras.py`, `smoke_update.py`. Verified the active Tasks navigation and headings, add/edit, every repeat kind, pagination, one-off exclusion, completed-history preservation, search, offline/error/retry, templates, installed-client upgrades, and light/dark layouts from 320 to 1920px. No page errors or horizontal overflow. Phone light and desktop dark screenshots visually inspected.
+- Browser commands use the existing test-only environment recorded above. JavaScript syntax and `git diff --check` pass. All test servers stopped after their flows.
+- Port remains **8002**. ATS must load this release with Update now and Restart/Redeploy; installed clients accept Update ready after pending work syncs. Production rollout remains unverified from this runtime.

@@ -12,7 +12,7 @@ function schedule(rule) {
 let generation=0;
 export async function renderRoutines(edit,create) {
   const seq=++generation,list=$('repeating-list'),state=$('repeating-state');
-  list.setAttribute('aria-busy','true');state.textContent='Loading your routines…';
+  list.setAttribute('aria-busy','true');state.textContent='Loading your tasks…';
   const retry=()=>withButton($('refresh-routines'),()=>renderRoutines(edit,create),err=>{state.textContent=err.message;});
   $('refresh-routines').onclick=retry;
   $('add-routine').onclick=e=>withButton(e.currentTarget,create,err=>{state.textContent=err.message;});
@@ -30,9 +30,9 @@ export async function renderRoutines(edit,create) {
     const paint=()=>{
       const query=$('routine-search').value.trim().toLocaleLowerCase();
       const found=routines.filter(row=>(row.title+' '+(row.notes||'')).toLocaleLowerCase().includes(query));
-      state.textContent=found.length+' of '+routines.length+' routines'+(!navigator.onLine?' · Saved offline':'');
+      state.textContent=found.length+' of '+routines.length+' tasks'+(!navigator.onLine?' · Saved offline':'');
       list.replaceChildren();
-      if(!found.length) {const empty=el('div',undefined,'routine-empty');empty.append(el('h3',routines.length?'No matching routines':'Your routines start here'),el('p',routines.length?'Try another title or clear your search.':'Add a task with a repeat schedule. Your existing repeating tasks will appear here automatically.'));list.append(empty);}
+      if(!found.length) {const empty=el('div',undefined,'routine-empty');empty.append(el('h3',routines.length?'No matching tasks':'Your tasks start here'),el('p',routines.length?'Try another title or clear your search.':'Add a task with a repeat schedule. Your existing repeating tasks will appear here automatically.'));list.append(empty);}
       for(const row of found) {
         const card=el('article',undefined,'routine-card');card.dataset.id=row.id;
         const info=el('div',undefined,'routine-info');info.append(el('h3',row.title),el('p',schedule(row.rule),'routine-schedule'));
@@ -45,12 +45,12 @@ export async function renderRoutines(edit,create) {
         if(row.rule.end_date)info.append(el('small',(row.rule.end_date<today?'Ended ':'Ends ')+row.rule.end_date));
         if(row.notes)info.append(el('p',row.notes,'routine-note'));
         if(row._pendingNew)info.append(el('small','Saved offline · Schedule pending validation'));
-        const action=el('button','Edit routine');action.type='button';action.disabled=Boolean(row._pendingNew);action.setAttribute('aria-label','Edit routine '+row.title);
+        const action=el('button','Edit task');action.type='button';action.disabled=Boolean(row._pendingNew);action.setAttribute('aria-label','Edit task '+row.title);
         action.onclick=e=>withButton(e.currentTarget,()=>edit(row),err=>{state.textContent=err.message;});
         card.append(info,action);list.append(card);
       }
     };
     $('routine-search').oninput=paint;paint();
-  } catch(err) {if(seq===generation){state.textContent='Could not load routines. '+err.message+' Use Refresh to try again.';list.replaceChildren();}}
+  } catch(err) {if(seq===generation){state.textContent='Could not load tasks. '+err.message+' Use Refresh to try again.';list.replaceChildren();}}
   finally {if(seq===generation)list.setAttribute('aria-busy','false');}
 }

@@ -98,7 +98,7 @@ Runtime dependencies: Flask for HTTP/Jinja integration, Werkzeug for supported p
 - **Week** shows all seven days in a horizontally scrollable planner. Drag a pending occurrence to another day or use the **Move** button with the keyboard or touch. Moving it leaves the recurring rule unchanged.
 - **Month** counts completion against each obligation's original date. Select a cell to inspect those original obligations, including moved tasks with their new date labeled.
 - **Stats** shows completion rate, daily/category counts, streaks within the selected date range, per-task streaks and tied best/worst days. Skips count as unfinished. Dates without tasks are neutral. Late completion is credited to the original date. Planned future work remains visible in a requested future range; streaks consider dates through today.
-- **Routines** has its own button in the phone bottom bar. **Settings** is the only place to change appearance and also contains sign out. The theme is saved to the account and restored on reload. `N` opens Add task and `/` focuses search when not typing. `G` then `T/W/M/S` navigates; `Esc` closes dialogs. Swipe right in Today completes a task, with the checkbox available for completion and undo.
+- **Tasks** has its own button in the phone bottom bar. **Settings** is the only place to change appearance and also contains sign out. The theme is saved to the account and restored on reload. `N` opens Add task and `/` focuses search when not typing. `G` then `T/W/M/S` navigates; `Esc` closes dialogs. Swipe right in Today completes a task, with the checkbox available for completion and undo.
 
 Each task has direct Edit and Move buttons. The **···** button opens labeled Reminders, History, Skip/Undo skip and Remove actions, with a bottom sheet on phones. Removing still asks whether to remove this occurrence or future tasks. Escape, Close and tapping outside dismiss the menu.
 
@@ -112,9 +112,9 @@ The manifest and icons support installation via the browser’s Install/Add to H
 
 To enable push, generate VAPID keys using `flask --app wsgi generate-push-keys --private-file /private/path/vapid.pem`, configure the environment as documented, and run `.venv/bin/python -m cadence.worker` as a separate process. In Settings → Reminders, choose Enable reminders and grant browser permission. Use the task’s **··· → Reminders** menu to add times, and Test notification to check the current device. Quiet hours defer delivery. Keep the worker running through systemd; no Gunicorn process schedules reminders. Due and overdue indicators work without notification permission. [Push subscription requirements](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe) vary by browser/platform; real delivery was not exercised in this build.
 
-## Routines and personal tools
+## Tasks and personal tools
 
-Quick add on Today parses the example into an editable preview before creation. The Routines navigation button opens Routines, where School day, Weekend and Exam week examples can be added explicitly, edited and previewed before they schedule tasks. Today also offers countdowns, a saved end-of-day note and rest-day controls. Rest days keep streaks neutral while unfinished obligations remain in completion rates.
+Quick add on Today parses the example into an editable preview before creation. The Tasks navigation button lists all non-archived repeating tasks and their schedules. One-off tasks remain in the dated planner. Task templates are separate: School day, Weekend and Exam week examples can be added explicitly, edited and previewed before they schedule tasks. The existing `/routines` URL is preserved for bookmarks and installed clients. Today also offers countdowns, a saved end-of-day note and rest-day controls. Rest days keep streaks neutral while unfinished obligations remain in completion rates.
 
 Settings contains JSON/CSV exports, staged import previews and automatic pre-import backups. JSON preserves all portable personal data; CSV preserves the documented subset and reports excluded settings/templates/reminder rules. Imports replace the reviewed sections and refuse stale previews. Database backups contain credentials and require password confirmation before download. Keep backup files private. The administrative CLI supports consistent backup, retention, restore and feed pruning.
 
@@ -136,7 +136,7 @@ The browser scripts use disposable databases/accounts and close their servers. T
 
 ### Desktop and mobile workspace
 
-Today uses a seven-day selector and an agenda grouped by time of day. Desktop places progress, routines and quick add beside the agenda; mobile uses a single column, fixed bottom navigation and a full-height task editor. Daily reflection expands when needed. The interface supports light/dark themes, keyboard navigation and reduced motion. See `docs/design-folio.md` for the design choices and responsive validation.
+Today uses a seven-day selector and an agenda grouped by time of day. Desktop places progress, repeating tasks and quick add beside the agenda; mobile uses a single column, fixed bottom navigation and a full-height task editor. Daily reflection expands when needed. The interface supports light/dark themes, keyboard navigation and reduced motion. See `docs/design-folio.md` for the design choices and responsive validation.
 
 ## Reuse
 
