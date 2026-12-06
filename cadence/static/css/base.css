@@ -397,12 +397,6 @@ header,.signed-in header{padding-left:15px;padding-right:15px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
-#reflection-details>summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
-#reflection-details>summary::-webkit-details-marker{display:none}
-#reflection-details[open]>summary{margin-bottom:14px}
-#reflection-details[open]>summary span{transform:rotate(45deg)}
-#review-section:has(details:not([open])){padding-top:12px;padding-bottom:12px}
-
 html{scroll-padding-bottom:140px}
 #notice{pointer-events:none}
 
@@ -610,3 +604,52 @@ kbd{font:12px "DM Sans Variable",sans-serif;border:1px solid var(--line);border-
 @media(max-width:760px){.navigation{gap:1px;padding-left:6px;padding-right:6px}.navigation a{min-width:44px;font-size:10px}}
 .brand-mark{display:block;flex-shrink:0;background:transparent;border-radius:0;object-fit:contain}
 .login-symbol{display:block;object-fit:contain;background:transparent;padding:0}
+
+/* A readable reflection preview opens a calm, spacious writing surface. */
+#day-support #review-section{padding:20px}
+.reflection-heading{display:flex;align-items:center;gap:12px}
+.reflection-icon{width:42px;height:42px;display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:13px;flex:none}
+.reflection-icon svg{width:24px;height:24px}
+#review-section h2{margin:0;font-size:16px}
+#reflection-date{margin:3px 0 0;font-size:12px}
+#review-section .reflection-preview{margin:18px 0;line-height:1.7;font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+#review-section .has-note{color:var(--ink)}
+.reflection-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+#reflection-state{font-size:12px;color:var(--muted)}
+#review-section #open-reflection{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px;color:var(--accent);background:var(--soft);border-color:transparent}
+#reflection-dialog{width:600px;max-width:calc(100% - 32px);padding:30px;border-radius:22px}
+.reflection-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.reflection-eyebrow{font-size:11px;font-weight:650;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+#reflection-dialog-title{font-size:28px;letter-spacing:-.8px;line-height:1.2;margin:0}
+#reflection-dialog-date{font-size:13px;color:var(--muted);margin:8px 0 0}
+#reflection-dialog .reflection-day-summary{background:var(--soft);color:var(--accent);border-radius:10px;padding:10px 14px;margin:24px 0;font-size:13px}
+#review-form label{font-size:15px;font-weight:650;margin-bottom:4px}
+#reflection-prompt{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 12px;max-width:45ch}
+#review-note{resize:vertical;min-height:190px;max-height:40dvh;font-size:16px;line-height:1.8;padding:16px;border-radius:14px}
+.reflection-note-meta{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:12px;color:var(--muted)}
+#reflection-count{white-space:nowrap}
+.reflection-save-row{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+#reflection-error{font-size:13px;margin:14px 0 0;overflow-wrap:anywhere}
+.reflection-rest{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.reflection-rest>summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:14px;font-weight:600}
+.reflection-rest>summary::before{content:'›';font-size:22px;transition:transform .16s}
+.reflection-rest[open]>summary::before{transform:rotate(90deg)}
+#reflection-rest-state{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}
+.reflection-rest p,.reflection-rest label{font-size:13px}
+.reflection-rest p{color:var(--muted);line-height:1.6;margin:8px 0 16px}
+.reflection-rest .inline{min-height:44px;margin:8px 0;flex-wrap:nowrap}
+.reflection-rest .inline input{flex:none}
+.reflection-rest button{margin-top:8px}
+#reflection-conflict{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px}
+#reflection-conflict h3{font-size:14px;margin:0}
+#reflection-server-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:160px;overflow:auto}
+@media(max-width:760px){
+ #day-support #review-section{padding:20px}
+ #reflection-dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:92dvh;border:0;border-radius:24px 24px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));scroll-padding-bottom:20px}
+ #reflection-dialog-title{font-size:26px}
+ #reflection-dialog .reflection-day-summary{margin:20px 0}
+ #review-note{min-height:180px}
+ .reflection-save-row{display:grid;grid-template-columns:1fr 1.6fr}
+ .reflection-save-row button{min-width:0}
+ #rest-reason{font-size:16px}
+}

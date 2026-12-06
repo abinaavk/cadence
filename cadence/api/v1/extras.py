@@ -202,7 +202,8 @@ def dated(value):
         # Re-read under the write lock before checking versions.
         old = db.execute("SELECT * FROM " + tab + " WHERE uid=? AND date=?", (owner, value)).fetchone()
         if old:
-            tasks.check_ver(old, data)
+            # SQLite rows must become plain data in a conflict response.
+            tasks.check_ver(dict(old), data)
         if request.method == "DELETE":
             if old:
                 tasks.update(db, tab, old["id"], {"del_at": stamp()})

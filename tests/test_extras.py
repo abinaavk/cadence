@@ -1,4 +1,6 @@
 import json
+
+import pytest
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -82,3 +84,18 @@ def test_countdowns_and_unique_review(api):
     saved = api.call("PUT", "/reviews/2026-12-07", {"note": "Changed", "base_ver": review["ver"]}).json["data"]
     assert saved["id"] == review["id"]
     assert api.call("GET", "/reviews/2026-12-07").json["data"]["note"] == "Changed"
+
+
+@pytest.mark.parametrize("route,field", [("reviews", "note"), ("rest-days", "reason")])
+def test_dated_note_conflict_is_json_and_preserves_latest(api, route, field):
+    path = "/" + route + "/2026-12-07"
+    first = api.call("PUT", path, {field: "First version"}).json["data"]
+    latest = api.call("PUT", path, {field: "Saved elsewhere", "base_ver": first["ver"]}).json["data"]
+    stale = api.call("PUT", path, {field: "My draft", "base_ver": first["ver"]})
+    assert stale.status_code == 409
+    assert stale.json["error"]["code"] == "conflict"
+    assert stale.json["error"]["fields"]["current"] == latest
+    assert api.call("GET", path).json["data"][field] == "Saved elsewhere"
+    resolved = api.call("PUT", path, {field: "My draft", "base_ver": latest["ver"]})
+    assert resolved.status_code == 200
+    assert resolved.json["data"][field] == "My draft"
