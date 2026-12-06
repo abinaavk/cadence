@@ -1,5 +1,5 @@
 import {withButton} from './controls.js';
-import {api,all,device,pending,syncNow,resolveOp} from './api.js';
+import {api,all,device,pending,syncNow,resolveOp,syncError} from './api.js';
 import {db} from './db.js';
 const $=id=>document.getElementById(id);
 export async function startPwa(reload) {
@@ -11,17 +11,41 @@ export async function startPwa(reload) {
   let install;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e;$('install-app').hidden=false;});
   $('install-app').onclick=async()=>{await install?.prompt();$('install-app').hidden=true;};
+  let running=false, refreshError;
   async function status() {
     const rows=await pending(), last=await db('meta','get','lastSync');
     $('sync-state').textContent=(navigator.onLine?'Online':'Offline')+' · '+rows.length+' pending'+(rows.some(r=>r.conflict)?' · Needs your attention':'')+(last?' · Synced '+new Date(last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'');
-    const list=$('sync-list');list.replaceChildren();
+    const conflicts=rows.filter(r=>r.conflict).length, online=navigator.onLine;
+    const auth=online && (syncError || refreshError)?.status===401;
+    const problem=online && !auth && (syncError || refreshError);
+    const state=running?'busy':!online?'offline':auth?'auth':problem?'error':conflicts?'conflict':rows.length?'pending':last?'saved':'unchecked';
+    const titles={busy:'Syncing your changes…',offline:'You’re offline',auth:'Sign in to finish syncing',error:'Couldn’t finish syncing',conflict:'Choose which changes to keep',pending:rows.length+' '+(rows.length===1?'change':'changes')+' waiting to sync',saved:'All changes saved',unchecked:'No changes waiting'};
+    const descriptions={busy:'Keep this window open while your saved changes sync.',offline:rows.length?'Your changes stay on this device. They’ll sync when you’re back online.':'Your loaded tasks are available on this device. Reconnect to check for updates.',auth:rows.length?'Your changes are safe on this device. Sign in to sync them.':'Your session has expired. Sign in to check for updates.',error:'Your saved changes stay on this device. Try syncing again.',conflict:conflicts+' '+(conflicts===1?'change needs':'changes need')+' your attention. Resolve them below, then sync the remaining changes.',pending:'These changes are saved on this device and haven’t reached the server yet.',saved:'You’re up to date. There are no changes waiting to sync.',unchecked:'Sync to check for updates from your other devices.'};
+    $('sync-dialog').dataset.state=state;
+    $('sync-heading').textContent=titles[state];$('sync-description').textContent=descriptions[state];
+    $('sync-symbol').textContent={saved:'✓',offline:'○',auth:'↗',conflict:'!',error:'!'}[state]||'↻';
+    $('sync-message').textContent=problem?.message||'';$('sync-message').hidden=!problem;
+    $('sync-last').hidden=!last;
+    $('sync-last').textContent=last?'Last checked '+new Date(last).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+    $('sync-login').hidden=!auth;$('sync-now').hidden=auth;
+    $('sync-now').disabled=running || !online;
+    $('sync-now').setAttribute('aria-busy',String(running));
+    $('sync-now').textContent=running?'Syncing…':problem?'Try again':state==='saved'?'Check for updates':'Sync now';
+    const list=$('sync-list');list.replaceChildren();list.hidden=!rows.length;
     for(const row of rows) {const item=document.createElement('li');item.textContent=row.conflict?row.conflict.message:'Saved offline: '+(row.body.title||row.path.split('/').pop());
       if(row.conflict){const detail=document.createElement('pre');detail.textContent='Your action: '+JSON.stringify(row.body,null,2)+'\nServer: '+JSON.stringify(row.conflict.fields?.current||{},null,2);item.append(detail);for(const [label,local] of [['Use server / discard this action',false],['Keep my action',true]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>resolveOp(row.id,local).then(status).catch(e=>{$('sync-message').textContent=e.message;});item.append(b);}}
       list.append(item);
     }
   }
   $('open-sync').onclick=()=>{$('sync-dialog').showModal();status();};
-  async function run(refresh=true) {try{await syncNow();if(refresh)await reload();$('sync-message').textContent='Saved changes synced.';}catch(e){$('sync-message').textContent=e.message;}await status();}
+  async function run(refresh=true) {
+    if(running)return;
+    if(!navigator.onLine){await status();return;}
+    running=true;refreshError=null;await status();
+    try{await syncNow();if(refresh)await reload();}
+    catch(e){if(!syncError)refreshError=e;}
+    finally{running=false;await status();}
+  }
   $('sync-now').onclick=()=>run();
   addEventListener('online',()=>run());addEventListener('offline',status);addEventListener('cadence-status',status);
   addEventListener('focus',()=>{if(navigator.onLine)run();});

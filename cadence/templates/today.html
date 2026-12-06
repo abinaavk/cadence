@@ -38,7 +38,14 @@
 </div>
 <dialog id="task-action-dialog" aria-labelledby="task-action-title" aria-describedby="task-action-meta"><div class="heading"><p class="action-caption">Manage task</p><button type="button" data-close="task-action-dialog" class="action-close" aria-label="Close task actions">×</button></div><h2 id="task-action-title"></h2><p id="task-action-meta"></p><div id="task-action-list"></div></dialog>
 <dialog id="reminder-dialog"><div class="heading"><h2>Task reminders</h2><button data-close="reminder-dialog" type="button">Close</button></div><ul id="reminder-list"></ul><p id="reminder-message" role="status"></p><form id="reminder-form"><label>Reminder time (optional for timed tasks)<input name="local_time" type="time"></label><label>Minutes before<input name="lead_min" type="number" min="0" max="10080" value="0" required></label><button type="submit" class="primary">Add reminder</button></form></dialog>
-<dialog id="sync-dialog"><div class="heading"><h2>Saved changes</h2><button data-close="sync-dialog" type="button">Close</button></div><p>Offline work stays on this device until synced. Resolve conflicting actions before later changes can sync.</p><p id="sync-message" role="status"></p><ul id="sync-list"></ul><button type="button" id="sync-now">Sync now</button><a href="/login">Sign in again</a></dialog>
+<dialog id="sync-dialog" aria-labelledby="sync-title" aria-describedby="sync-description">
+  <div class="heading"><h2 id="sync-title">Saved changes</h2><button data-close="sync-dialog" type="button" class="action-close" aria-label="Close saved changes">×</button></div>
+  <div class="sync-summary" role="status"><span id="sync-symbol" aria-hidden="true">↻</span><div><h3 id="sync-heading">Checking saved changes…</h3><p id="sync-description"></p></div></div>
+  <p id="sync-last" class="sync-last" hidden></p>
+  <p id="sync-message" class="error" role="alert" hidden></p>
+  <ul id="sync-list" hidden></ul>
+  <div class="sync-actions"><button type="button" id="sync-now" class="primary">Sync now</button><a id="sync-login" class="button primary" href="/login" hidden>Sign in to sync</a><button type="button" data-close="sync-dialog">Done</button></div>
+</dialog>
 {% include 'parts/editor.html' %}
 {% include 'parts/extras.html' %}
 {% endblock %}

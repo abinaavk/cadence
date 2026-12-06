@@ -1,5 +1,6 @@
 import {db,clearPersonal} from './db.js';
 let token, syncing;
+export let syncError = null;
 const emit = () => dispatchEvent(new Event('cadence-status'));
 export async function bootstrap() {
   try { const data = await network('/auth/csrf'); token = data.data.csrf_token; }
@@ -10,7 +11,7 @@ async function network(path,method='GET',body) {
   if (method !== 'GET') { if (!token) await bootstrap(); headers['Content-Type']='application/json'; headers['X-CSRF-Token']=token; }
   const res = await fetch('/api/v1'+path,{method,headers,body:body ? JSON.stringify(body) : undefined,cache:'no-store'});
   const data = await res.json();
-  if (!res.ok) { const err = new Error(data.error?.message || 'Unable to save.'); err.status=res.status; err.fields=data.error?.fields; if (res.status === 401 && path !== '/auth/login') emit(); throw err; }
+  if (!res.ok) { const err = new Error(data.error?.message || 'Unable to save.'); err.status=res.status; err.fields=data.error?.fields; if (res.status === 401 && path !== '/auth/login') {syncError=err;emit();} throw err; }
   if (data.data?.csrf_token) token=data.data.csrf_token;
   return data;
 }
@@ -45,8 +46,9 @@ export async function syncNow() {
       const remaining=await pending();
       more=out.has_more || (remaining.length>0 && !remaining.some(x=>x.conflict));
     }
+    syncError=null;
     await db('meta','put','lastSync',new Date().toISOString()); emit();
-  })().finally(()=>{syncing=null;});
+  })().catch(err=>{syncError=err;emit();throw err;}).finally(()=>{syncing=null;});
   return syncing;
 }
 function supported(path,method) {

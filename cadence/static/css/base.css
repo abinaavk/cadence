@@ -577,6 +577,29 @@ kbd{font:12px "DM Sans Variable",sans-serif;border:1px solid var(--line);border-
 
 .week-day .task-primary-actions{margin-left:0}
 
+/* Saved changes: one clear state and well-separated recovery actions. */
+#sync-dialog{max-width:480px;overflow:auto}
+#sync-dialog .heading{flex-wrap:nowrap;margin-bottom:24px}
+#sync-dialog .heading h2{font-size:21px}
+.sync-summary{display:flex;gap:14px;align-items:flex-start}
+#sync-symbol{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);font-size:24px}
+.sync-summary h3{font-size:17px;line-height:1.35;margin:1px 0 7px}
+#sync-description{margin:0;line-height:1.6}
+#sync-last{margin:18px 0 0;font-size:12px}
+#sync-message{margin:16px 0 0;color:var(--error);overflow-wrap:anywhere}
+#sync-list{padding:0;list-style:none;margin:20px 0 0}
+#sync-list li{padding:16px 0;margin:0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+#sync-list li button{display:block;width:100%;margin-top:10px;text-align:left}
+.sync-actions{display:flex;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.sync-actions>*{flex:1}
+.sync-actions .primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#sync-dialog[data-state=conflict] #sync-symbol,#sync-dialog[data-state=error] #sync-symbol{background:var(--warning-bg);color:var(--warning)}
+#sync-now:disabled{cursor:default}
+@media(max-width:760px){
+ #sync-dialog{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:85dvh;border:0;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+ #sync-dialog::before{content:'';display:block;width:36px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+}
+
 @media(max-width:350px){#planner[data-view=today] .week-strip{gap:0;margin-left:-14px;margin-right:-14px}}
 @media(min-width:761px) and (max-width:1100px){
  #planner[data-view=today] .workspace-grid{grid-template-columns:minmax(0,1fr)}
