@@ -2,14 +2,10 @@
 {% block content %}
 <div id="planner" data-view="{{ view }}" data-server-time="{{ server_time }}">
 <div class="heading page-heading"><div><p class="workspace-label">My workspace <span>/</span> Planner</p><h1 id="view-title">{{ view|capitalize }}</h1><p id="date-heading"></p></div><div class="heading-actions"><button id="add" class="primary" type="button">+ Add task</button></div></div>
-<div id="week-strip" class="week-strip" role="group" aria-label="Choose a day"></div>
-<section id="day-start" class="day-start" aria-label="Day overview">
-<section id="today-progress" class="progress-card" aria-label="Daily progress"><div class="heading"><h2>Daily progress</h2><span class="progress-dot" aria-hidden="true"></span></div><div id="progress-ring" role="progressbar" aria-label="Tasks complete" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle id="ring-fill" cx="60" cy="60" r="50"/></svg><strong id="progress-count">—</strong><small id="progress-percent">Today</small></div><p id="summary" role="status">Loading your tasks…</p><div id="daily-metrics" class="daily-metrics" aria-label="Daily summary"><div class="mini-metric"><strong id="remaining-count">—</strong><span>To do</span></div><div class="mini-metric"><strong id="planned-minutes">—</strong><span>Minutes</span></div><div class="mini-metric"><strong id="overdue-count">—</strong><span>Overdue</span></div></div></section>
-<section id="next-task" class="next-task" aria-labelledby="next-task-title"><p class="eyebrow">ONE STEP AT A TIME</p><h2 id="next-task-title">Your next step</h2><p id="next-task-meta">Loading your plan…</p><div id="next-task-actions" class="toolbar"></div></section>
-</section>
 <div class="workspace-grid">
 <div class="agenda-column">
 <div class="agenda-heading"><h2 id="agenda-title">Your schedule</h2><span id="agenda-count"></span></div>
+<div id="week-strip" class="week-strip" role="group" aria-label="Choose a day"></div>
 <div class="toolbar planner-search">
   <label class="search-field"><span class="sr-only">Search tasks</span><input id="search" type="search" placeholder="Search your tasks…" maxlength="200"></label>
   <label class="date-field"><span class="sr-only" id="date-label">Date</span><input type="date" id="date" value="{{ date }}"></label>
@@ -30,6 +26,8 @@
 <section id="day-detail" class="panel" hidden aria-labelledby="day-detail-title"><div class="heading"><h2 id="day-detail-title">Selected day</h2><button id="close-day" type="button">Close</button></div><div id="day-tasks"></div></section>
 </div>
 <aside id="today-overview" class="today-overview" aria-label="Your day">
+<section id="today-progress" class="progress-card" aria-label="Daily progress"><div class="heading"><h2>Daily progress</h2><span class="progress-dot" aria-hidden="true"></span></div><div id="progress-ring" role="progressbar" aria-label="Tasks complete" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="50"/><circle id="ring-fill" cx="60" cy="60" r="50"/></svg><strong id="progress-count">—</strong><small id="progress-percent">Today</small></div><p id="summary" role="status">Loading your tasks…</p><div id="daily-metrics" class="daily-metrics" aria-label="Daily summary"><div class="mini-metric"><strong id="remaining-count">—</strong><span>To do</span></div><div class="mini-metric"><strong id="planned-minutes">—</strong><span>Minutes</span></div><div class="mini-metric"><strong id="overdue-count">—</strong><span>Overdue</span></div></div></section>
+
 
 <section class="routine-prompt"><div class="routine-symbol" aria-hidden="true">↻</div><h2>Make room for a routine</h2><p>Give your week a little structure. Plan a school day, a weekend or your own rhythm.</p><a href="/routines">Explore routines <span aria-hidden="true">↗</span></a></section>
 <div id="day-support"></div>
@@ -38,6 +36,7 @@
 <div class="toolbar sync-bar"><span id="sync-state" role="status">Connecting…</span><button id="open-sync" type="button">Sync</button><button id="install-app" type="button" hidden>Install app</button><button id="update-app" type="button" hidden>Update ready</button></div>
 {% include 'parts/settings.html' %}
 </div>
+<dialog id="task-action-dialog" aria-labelledby="task-action-title" aria-describedby="task-action-meta"><div class="heading"><p class="action-caption">Manage task</p><button type="button" data-close="task-action-dialog" class="action-close" aria-label="Close task actions">×</button></div><h2 id="task-action-title"></h2><p id="task-action-meta"></p><div id="task-action-list"></div></dialog>
 <dialog id="reminder-dialog"><div class="heading"><h2>Task reminders</h2><button data-close="reminder-dialog" type="button">Close</button></div><ul id="reminder-list"></ul><p id="reminder-message" role="status"></p><form id="reminder-form"><label>Reminder time (optional for timed tasks)<input name="local_time" type="time"></label><label>Minutes before<input name="lead_min" type="number" min="0" max="10080" value="0" required></label><button type="submit" class="primary">Add reminder</button></form></dialog>
 <dialog id="sync-dialog"><div class="heading"><h2>Saved changes</h2><button data-close="sync-dialog" type="button">Close</button></div><p>Offline work stays on this device until synced. Resolve conflicting actions before later changes can sync.</p><p id="sync-message" role="status"></p><ul id="sync-list"></ul><button type="button" id="sync-now">Sync now</button><a href="/login">Sign in again</a></dialog>
 {% include 'parts/editor.html' %}

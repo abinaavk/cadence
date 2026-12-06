@@ -87,11 +87,13 @@ Runtime dependencies: Flask for HTTP/Jinja integration, Werkzeug for supported p
 
 ## Planner views
 
-- **Today** groups tasks into Morning, Afternoon, Evening and No time, with older overdue work above them. Its ring counts completed / active tasks for the selected day; a day without tasks shows a neutral empty state.
-- **Week** shows all seven days in a horizontally scrollable planner. Drag a pending occurrence to another day or use **Task options → Move** with the keyboard or touch. Moving it leaves the recurring rule unchanged.
+- **Today** starts with Your schedule and the completion count, then week dates, search and the checklist. Progress and supporting tools sit beside the agenda on desktop and below it on phones. It groups tasks into Morning, Afternoon, Evening and No time, with older overdue work above them. Its ring counts completed / active tasks for the selected day; a day without tasks shows a neutral empty state.
+- **Week** shows all seven days in a horizontally scrollable planner. Drag a pending occurrence to another day or use the **Move** button with the keyboard or touch. Moving it leaves the recurring rule unchanged.
 - **Month** counts completion against each obligation's original date. Select a cell to inspect those original obligations, including moved tasks with their new date labeled.
 - **Stats** shows completion rate, daily/category counts, streaks within the selected date range, per-task streaks and tied best/worst days. Skips count as unfinished. Dates without tasks are neutral. Late completion is credited to the original date. Planned future work remains visible in a requested future range; streaks consider dates through today.
 - **Routines** has its own button in the phone bottom bar. **Settings** is the only place to change appearance and also contains sign out. The theme is saved to the account and restored on reload. `N` opens Add task and `/` focuses search when not typing. `G` then `T/W/M/S` navigates; `Esc` closes dialogs. Swipe right in Today completes a task, with the checkbox available for completion and undo.
+
+Each task has direct Edit and Move buttons. The **···** button opens labeled Reminders, History, Skip/Undo skip and Remove actions, with a bottom sheet on phones. Removing still asks whether to remove this occurrence or future tasks. Escape, Close and tapping outside dismiss the menu.
 
 The DM Sans font is bundled with its license in `cadence/static/fonts/`; the app uses no external font request. Reduced-motion preferences disable nonessential transitions.
 
@@ -101,13 +103,13 @@ Load the app online once. It saves loaded ranges and a rolling week of Today dat
 
 The manifest and icons support installation via the browser’s Install/Add to Home Screen action. Public shell/static assets use service-worker Cache Storage; personal data/outbox use IndexedDB. An update prompt waits until pending work is synced. The last known server clock is estimated offline and rendered in Asia/Kolkata; no browser timezone changes task dates.
 
-To enable push, generate VAPID keys using `flask --app wsgi generate-push-keys --private-file /private/path/vapid.pem`, configure the environment as documented, and run `.venv/bin/python -m cadence.worker` as a separate process. In More, choose Enable reminders and grant browser permission. Use Task options → Reminders to add times, and Test notification to check the current device. Quiet hours defer delivery. Keep the worker running through systemd; no Gunicorn process schedules reminders. Due and overdue indicators work without notification permission. [Push subscription requirements](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe) vary by browser/platform; real delivery was not exercised in this build.
+To enable push, generate VAPID keys using `flask --app wsgi generate-push-keys --private-file /private/path/vapid.pem`, configure the environment as documented, and run `.venv/bin/python -m cadence.worker` as a separate process. In Settings → Reminders, choose Enable reminders and grant browser permission. Use the task’s **··· → Reminders** menu to add times, and Test notification to check the current device. Quiet hours defer delivery. Keep the worker running through systemd; no Gunicorn process schedules reminders. Due and overdue indicators work without notification permission. [Push subscription requirements](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/subscribe) vary by browser/platform; real delivery was not exercised in this build.
 
 ## Routines and personal tools
 
-Quick add on Today parses the example into an editable preview before creation. More opens Routines, where School day, Weekend and Exam week examples can be added explicitly, edited and previewed before they schedule tasks. Task options → Focus starts a task-linked timer; pause/resume/navigation/reload preserve server-accounted actual time. Today also offers countdowns, a saved end-of-day note and rest-day controls. Rest days keep streaks neutral while unfinished obligations remain in completion rates.
+Quick add on Today parses the example into an editable preview before creation. The Routines navigation button opens Routines, where School day, Weekend and Exam week examples can be added explicitly, edited and previewed before they schedule tasks. Today also offers countdowns, a saved end-of-day note and rest-day controls. Rest days keep streaks neutral while unfinished obligations remain in completion rates.
 
-More contains JSON/CSV exports, staged import previews and automatic pre-import backups. JSON preserves all portable personal data; CSV preserves the documented subset and reports excluded settings/templates/reminder rules. Imports replace the reviewed sections and refuse stale previews. Database backups contain credentials and require password confirmation before download. Keep backup files private. The administrative CLI supports consistent backup, retention, restore and feed pruning.
+Settings contains JSON/CSV exports, staged import previews and automatic pre-import backups. JSON preserves all portable personal data; CSV preserves the documented subset and reports excluded settings/templates/reminder rules. Imports replace the reviewed sections and refuse stale previews. Database backups contain credentials and require password confirmation before download. Keep backup files private. The administrative CLI supports consistent backup, retention, restore and feed pruning.
 
 ## Deployment and final checks
 

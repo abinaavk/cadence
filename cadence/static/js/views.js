@@ -21,21 +21,7 @@ export function renderView(view, data, ctx) {
     // Timed tasks follow the agenda; untimed tasks use priority as a tie breaker.
     const priority = {high:0, normal:1, low:2};
     pending.sort((a,b) => (a.due_time || '99:99').localeCompare(b.due_time || '99:99') || priority[a.priority] - priority[b.priority]);
-    const next = pending[0], actions = $('next-task-actions'); actions.replaceChildren();
-    const jumpToTask = row => {
-      const target = box.querySelector('.task[data-id="' + CSS.escape(row.id) + '"] .task-title input');
-      target?.scrollIntoView({block:'center'}); target?.focus({preventScroll:true});
-    };
-    $('next-task').querySelector('.eyebrow').textContent = filtered ? 'IN YOUR FILTERED PLAN' : data.date === localToday ? 'ONE STEP AT A TIME' : dateLabel(data.date);
-    $('next-task-title').textContent = next ? next.title : filtered ? 'No pending matches' : p.total && p.done === p.total ? 'Your plan is complete' : data.groups.Overdue.length ? 'Give overdue tasks a new plan' : 'What would make this day good?';
-    $('next-task-meta').textContent = next ? [next.due_time ? 'Scheduled ' + next.due_time : 'Any time', next.est_min ? next.est_min + ' min' : '', next.priority === 'high' ? 'High priority' : ''].filter(Boolean).join(' · ') : filtered ? 'Clear your filters to see the whole day.' : p.total && p.done === p.total ? 'Take a breather. You have finished every active task for this day.' : 'Add one task or choose a routine to get started.';
-    if (next) {
-      const open = btn('View task', () => jumpToTask(next)); open.className = 'primary'; actions.append(open);
-    } else if (filtered) actions.append(btn('Clear filters', () => { for (const id of ['search','filter-category','filter-priority','filter-status']) $(id).value = ''; return load(); }));
-    else { const add = btn('Plan a task', () => addDay(data.date)); add.className = 'primary'; const routines = el('a','Choose a routine','button'); routines.href='/routines'; actions.append(add,routines); }
-    if (data.groups.Overdue.length) actions.append(btn('Review ' + data.groups.Overdue.length + ' overdue', () => jumpToTask(data.groups.Overdue[0])));
-    if (data.date !== localToday) actions.append(btn('Back to today', () => { $('date').value = localToday; return load(); }));
-    $('agenda-count').textContent = p.total ? p.done + ' of ' + p.total + ' complete' : 'A fresh start';
+    $('agenda-count').textContent = p.total ? p.done + ' of ' + p.total + ' complete' : 'No tasks scheduled';
     $('remaining-count').textContent = String(pending.length);
     $('planned-minutes').textContent = String(p.minutes);
     $('overdue-count').textContent = String(data.groups.Overdue.length);
@@ -87,7 +73,7 @@ export function renderView(view, data, ctx) {
       });
       grid.append(col);
     }
-    scroll.append(grid); box.append(jumps,scroll,el('p','Drag a task to another day, or open Task options → Move to choose any date.','month-legend'));
+    scroll.append(grid); box.append(jumps,scroll,el('p','Drag a task to another day, or choose Move on a task to choose any date.','month-legend'));
   }
   if (view === 'month') {
     $('range-label').textContent = safeDay(data.month + '-01').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});

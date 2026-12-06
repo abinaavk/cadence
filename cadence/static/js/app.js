@@ -19,7 +19,7 @@ async function busy(btn, fn, error) {
   const wasCheckbox = btn.matches('.task-title input');
   btn.disabled = true;
   try { await fn(); } catch (err) { if (error) error.textContent = err.message; else notice(err.message); }
-  finally { btn.disabled = false; if (taskId && !btn.isConnected) document.querySelector('.task[data-id="' + CSS.escape(taskId) + '"] ' + (wasCheckbox ? '.task-title input' : '.task-actions summary'))?.focus({preventScroll:true}); }
+  finally { btn.disabled = false; if (taskId && !btn.isConnected) document.querySelector('.task[data-id="' + CSS.escape(taskId) + '"] ' + (wasCheckbox ? '.task-title input' : '.task-more'))?.focus({preventScroll:true}); }
 }
 document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => $(btn.dataset.close).close()));
 
@@ -51,7 +51,6 @@ if ($('tasks')) {
   $('view-title').textContent = view==='routines' ? 'Routines' : view==='settings' ? 'Settings' : view[0].toUpperCase() + view.slice(1);
   $('stats-from').value = offsetDate(localToday, -29);
   $('today-overview').hidden = view !== 'today';
-  $('day-start').hidden = view !== 'today';
   $('week-strip').hidden = view !== 'today';
   document.querySelector('.workspace-grid').classList.toggle('single-column', view !== 'today');
   $('agenda-title').textContent = {today:'Your schedule',week:'Weekly planner',month:'Monthly overview',stats:'Your progress',routines:'Build your rhythm',settings:'Preferences'}[view];
@@ -181,6 +180,7 @@ if ($('tasks')) {
     btn.type = 'button';
     btn.addEventListener('click', () => busy(btn, fn));
     bar.append(btn);
+    return btn;
   }
   function card(row) {
     const box = el('article', undefined, 'task');
@@ -228,38 +228,72 @@ if ($('tasks')) {
       lab.append(cb, el('span', sub.title)); detail.append(lab);
     }
     if (row._pendingNew) { box.append(el('p','Saved offline · Schedule pending validation','task-meta')); check.disabled=true; return box; }
-    const bar = el('div', undefined, 'toolbar');
-    const primary = el('div', undefined, 'toolbar task-primary-actions');
-    button('Edit', () => editor(row), primary);
-    box.append(primary);
+    const primary = el('div', undefined, 'task-primary-actions');
+    primary.setAttribute('role','group');
+    primary.setAttribute('aria-label','Actions for ' + row.title);
+    const edit = button('Edit', () => editor(row), primary);
+    edit.prepend(actionIcon('edit'));
     if (row.status === 'pending') {
-      button('Move', async () => {
+      const move = button('Move', async () => {
         moving = row; $('move-form').reset(); $('move-error').textContent = '';
         $('move-form').elements.plan_date.value = row.plan_date;
         $('move-form').elements.due_time.value = row.due_time || '';
         $('move-dialog').showModal();
-      }, bar);
-      if (row.overdue) button('Carry to today', async () => { await api('/occurrences/' + row.id + '/schedule', 'PUT', {base_ver: row.ver, plan_date: localToday, mode: 'carry'}); await load(); }, bar);
-      button('Skip', async () => { await api('/occurrences/' + row.id + '/skip', 'PUT', {base_ver: row.ver}); await load(); }, bar);
-    } else if (row.status === 'skipped') button('Undo skip', async () => { await api('/occurrences/' + row.id + '/skip', 'DELETE', {base_ver: row.ver}); await load(); }, bar);
-
-    button('Reminders', () => editReminders(row.tid), bar);
-    button('History', async () => {
-      const rows = await all('/occurrences/' + row.id + '/history');
-      $('history-list').replaceChildren(...rows.map(x => el('li', x.kind.replaceAll('_', ' ') + ' · ' + new Date(x.at).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'}))));
-      $('history-dialog').showModal();
-    }, bar);
-    button('Remove', async () => { deleting = row; $('delete-form').reset(); $('delete-error').textContent = ''; $('delete-name').textContent = row.title; $('delete-dialog').showModal(); }, bar);
-    const options = el('details', undefined, 'task-actions');
-    options.append(el('summary', 'Task options'), bar);
-    box.append(options); if(view==='today')swipeTask(box,check); return box;
+      }, primary);
+      move.prepend(actionIcon('move'));
+    }
+    const more = el('button', '···', 'task-more'); more.type = 'button';
+    more.setAttribute('aria-label','More actions for ' + row.title);
+    more.setAttribute('aria-haspopup','dialog'); more.setAttribute('aria-controls','task-action-dialog');
+    more.addEventListener('click', () => {
+      const dlg = $('task-action-dialog'), list = $('task-action-list'); list.replaceChildren();
+      $('task-action-title').textContent = row.title;
+      $('task-action-meta').textContent = dateLabel(row.plan_date) + (row.due_time ? ' · ' + row.due_time : '') + (row.status === 'pending' ? '' : ' · ' + (row.status === 'done' ? 'Completed' : 'Skipped'));
+      const action = (name, hint, icon, fn, danger = false) => {
+        const btn = el('button', undefined, 'task-action-item' + (danger ? ' danger-action' : '')); btn.type = 'button';
+        const text = el('span'); text.append(el('strong',name), el('small',hint));
+        btn.append(actionIcon(icon), text); btn.setAttribute('aria-label',name);
+        btn.addEventListener('click', () => { dlg.close(); busy(more,fn); }); list.append(btn);
+      };
+      if (row.status === 'pending' && row.overdue) action('Carry to today','Move this missed occurrence to today','move',async () => { await api('/occurrences/' + row.id + '/schedule', 'PUT', {base_ver: row.ver, plan_date: localToday, mode: 'carry'}); await load(); });
+      action('Reminders','Choose when to be notified','bell',() => editReminders(row.tid));
+      action('History','See changes and completions','history',async () => {
+        const rows = await all('/occurrences/' + row.id + '/history');
+        $('history-list').replaceChildren(...rows.map(x => el('li', x.kind.replaceAll('_', ' ') + ' · ' + new Date(x.at).toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'}))));
+        $('history-dialog').showModal();
+      });
+      if (row.status === 'pending') action('Skip','Skip only this occurrence','skip',async () => { await api('/occurrences/' + row.id + '/skip', 'PUT', {base_ver: row.ver}); await load(); });
+      else if (row.status === 'skipped') action('Undo skip','Return this occurrence to your plan','undo',async () => { await api('/occurrences/' + row.id + '/skip', 'DELETE', {base_ver: row.ver}); await load(); });
+      action('Remove','Choose this occurrence or future tasks','remove',async () => { deleting = row; $('delete-form').reset(); $('delete-error').textContent = ''; $('delete-name').textContent = row.title; $('delete-dialog').showModal(); },true);
+      dlg.showModal();
+    });
+    primary.append(more); box.append(primary);
+    if(view==='today')swipeTask(box,check); return box;
   }
+  function actionIcon(name) {
+    const paths = {edit:'M12 5H5v14h14v-7 M9 15l1-4L18 3l3 3-8 8-4 1z',move:'M8 2v4M16 2v4M3 10h18M4 4h16v16H4zM9 15h6m-2-2 2 2-2 2',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',history:'M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2',skip:'m5 5 10 7L5 19V5zM19 5v14',undo:'M4 10h10a6 6 0 0 1 0 12M4 10l5-5M4 10l5 5',remove:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7'};
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    for (const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.6','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',class:'icon'})) svg.setAttribute(key,value);
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path'); path.setAttribute('d',paths[name]); svg.append(path); return svg;
+  }
+  // Keep keyboard focus inside the sheet; closing restores the card trigger.
+  $('task-action-dialog').addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const buttons = [...e.currentTarget.querySelectorAll('button:not(:disabled)')];
+    const first = buttons[0], last = buttons.at(-1);
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('task-action-dialog').addEventListener('click', e => {
+    const dlg = e.currentTarget, rect = dlg.getBoundingClientRect();
+    if (e.target === dlg && (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)) dlg.close();
+  });
   async function load() {
     const seq = ++loading;
     const dt = $('date').value;
     if (!dt || ['settings','routines'].includes(view)) { $('tasks').replaceChildren(); $('tasks').setAttribute('aria-busy', 'false'); return; }
     $('tasks').setAttribute('aria-busy', 'true');
-    if (view === 'today') { $('day-start').setAttribute('aria-busy','true'); $('next-task-actions').hidden = true; }
+    if (view === 'today') $('today-progress').setAttribute('aria-busy','true');
     $('date-heading').textContent = dateLabel(dt);
     weekStrip();
     try {
@@ -279,19 +313,17 @@ if ($('tasks')) {
       const focusId = active.closest('.task')?.dataset.id;
       const focusCheck = active.matches('.task-title input');
       renderView(view, data, {card, el, notice, load, api, openDay, addDay, localToday});
-      if (view === 'today') $('next-task-actions').hidden = false;
       if (selectedDay && ['month','stats'].includes(view)) await openDay(selectedDay);
       if (focusId && focusCheck) document.querySelector('.task[data-id="' + CSS.escape(focusId) + '"] .task-title input')?.focus({preventScroll:true});
     } catch (err) {
       if (seq === loading && view === 'today') {
-        $('next-task-title').textContent = 'Could not load this day';
-        $('next-task-meta').textContent = 'Try again to see the current plan.';
+        $('agenda-count').textContent = 'Could not load this day';
+        $('tasks').replaceChildren(el('p','Could not load this day. Try again to see your tasks.','error'));
         const retry = el('button','Try again'); retry.type='button';
-        retry.onclick = () => load().catch(e => notice(e.message));
-        $('next-task-actions').replaceChildren(retry); $('next-task-actions').hidden = false;
+        retry.onclick = () => load().catch(e => notice(e.message)); $('tasks').append(retry);
       }
       throw err;
-    } finally { if (seq === loading) { $('tasks').setAttribute('aria-busy', 'false'); if (view === 'today') $('day-start').setAttribute('aria-busy','false'); } }
+    } finally { if (seq === loading) { $('tasks').setAttribute('aria-busy', 'false'); if (view === 'today') $('today-progress').setAttribute('aria-busy','false'); } }
   }
   async function openDay(dt) {
     selectedDay = dt;

@@ -93,7 +93,6 @@ def run():
                 page.set_viewport_size({"width": 1365, "height": 900})
                 page.screenshot(path="output/cadence-core-desktop.png", full_page=True)
                 # Existing-task editing must expose the explicit scope choice.
-                page.locator(".task-actions summary").click()
                 page.get_by_role("button", name="Edit", exact=True).click()
                 expect(page.locator("#series-fields")).to_be_hidden()
                 page.locator('#task-form select[name="scope"]').select_option("series")
@@ -107,7 +106,6 @@ def run():
                 page.locator('.navigation a[href="/week"]').click()
                 expect(page.locator('.week-day')).to_have_count(7)
                 first = page.locator('.week-day').first.locator('.task').first
-                first.locator('summary').click()
                 first.get_by_role('button', name='Move', exact=True).click()
                 page.locator('#move-form input[name="plan_date"]').fill('2026-12-08')
                 page.get_by_role('button', name='Move task', exact=True).click()
@@ -163,8 +161,8 @@ def run():
                 page.mouse.move(0,0)
                 expect(page.locator('#ring-fill')).to_have_attribute('style', 'stroke-dashoffset: 209.544;')
                 page.screenshot(path='output/cadence-folio-today-mobile.png')
-                assert page.locator('#next-task-title').bounding_box()['y'] < 620
-                expect(page.locator('#next-task-title')).to_have_text('Practice problems')
+                assert page.locator('.task-title').first.bounding_box()['y'] < 620
+                expect(page.locator('.task-title').filter(has_text='Practice problems')).to_be_visible()
                 for width in [320, 768]:
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
