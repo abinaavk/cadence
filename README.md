@@ -9,7 +9,7 @@ Personal task and routine planner — Flask, SQLite, installable PWA, weekday sc
 
 A personal task and routine planner using Python, Flask, SQLite, Jinja, vanilla JavaScript and plain CSS. Schedules use **Asia/Kolkata**, with Monday-first weeks.
 
-## Delivery status
+## Delivery status 
 
 All four application phases are implemented. The UI now follows [Folio Finance](https://github.com/abinaavk/folio-finance/tree/7fa6742a47348c52fe186ac85025f1449f76dcb7/src): self-hosted DM Sans, sage accents, white cards, compact headings and matching dark surfaces. The latest user direction replaces the earlier warm-cream concept. See [design references and usability changes](docs/design-folio.md).
 
