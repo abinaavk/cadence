@@ -17,7 +17,7 @@ The delivery includes installable PWA assets, offline task outbox and explicit c
 
 The core includes single-user login, hashed passwords, opaque sessions, CSRF, category/task CRUD, checklist definitions and dated checklist snapshots, recurrence, complete/undo, skip/undo, rescheduling/carrying, history and conflict detection. All implemented screens use the same `/api/v1` API documented in [docs/api-v1.md](docs/api-v1.md).
 
-## Run locally
+## Run locally   
 
 Requires Python 3.11+ with `venv` and `pip` (on Ubuntu, install `python3-venv`).
 
